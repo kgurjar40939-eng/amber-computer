@@ -1,0 +1,11 @@
+{
+  "id": "out-6b7ad1de43",
+  "date": "2026-12-01",
+  "from": "site-team@project-alpha.example.com",
+  "to": "submittals@vantara-fire.example.com",
+  "subject": "Overdue Submittal S-005: FIRE-01 Clean agent fire suppression",
+  "body": "Dear Vantara Fire Systems team,\\n\\nSubmittal S-005 for FIRE-01 (Clean agent fire suppression) was required by 2026-11-22 and is now overdue. Please provide the submittal promptly.\\n\\nRegards,\\nProject Engineer",
+  "attachments": [],
+  "job_id": "job-aeae54df",
+  "idempotency_key": "job-aeae54df:send_email:submittals@vantara-fire.example.com"
+}

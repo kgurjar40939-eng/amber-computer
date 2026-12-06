@@ -1,0 +1,11 @@
+{
+  "id": "msg-301",
+  "date": "2026-12-04",
+  "from": "pm@orion-ups.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "UPS-01 submittal attached",
+  "body": "Hello,\n\nAs promised, the UPS-01 submittal is attached. Please confirm receipt.\n\nProject manager, Orion UPS Solutions",
+  "attachments": [
+    "attachments/UPS-01 submittal.pdf"
+  ]
+}

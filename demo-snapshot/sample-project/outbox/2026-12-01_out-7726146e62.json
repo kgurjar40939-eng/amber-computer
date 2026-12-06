@@ -1,0 +1,11 @@
+{
+  "id": "out-7726146e62",
+  "date": "2026-12-01",
+  "from": "site-team@project-alpha.example.com",
+  "to": "sales@halden-power.example.com",
+  "subject": "Overdue Submittal S-003: GEN-01 Diesel generator 2000 kVA",
+  "body": "Dear Halden Power Systems team,\\n\\nSubmittal S-003 for GEN-01 (Diesel generator 2000 kVA) was required by 2026-11-18 and is now overdue. Please submit the product data without further delay.\\n\\nRegards,\\nProject Engineer",
+  "attachments": [],
+  "job_id": "job-aeae54df",
+  "idempotency_key": "job-aeae54df:send_email:sales@halden-power.example.com"
+}

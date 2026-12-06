@@ -97,7 +97,7 @@ const demoSnapshotDir = (): string => (app.isPackaged ? join(process.resourcesPa
 
 /**
  * Replaces all jobs and the sample project with a recorded real run (npm run make-demo-snapshot):
- * nine finished jobs over five simulated days, one email waiting for approval, project memory and
+ * the four demo jobs, finished over five simulated days (emails approved and sent), project memory and
  * the full audit log, so every screen has real data to show.
  */
 async function loadDemoData(): Promise<void> {
@@ -209,7 +209,7 @@ export function registerJobHandlers(
       cancelId: 1,
       title: 'Load the demo data',
       message: 'Fill Amber with a finished real run?',
-      detail: 'Your current jobs are replaced by a recorded run on the sample project: nine finished jobs over five simulated days (emails sent, vendor replies, reports with sources), one email waiting for your approval, project memory and the full audit log. Reset sample data starts again from day 1.',
+      detail: 'Your current jobs are replaced by a recorded run on the sample project: the four demo jobs, finished over five simulated days (chase emails approved and sent, vendor replies, the log updated, reports with sources and confidence), project memory and the audit log. Reset sample data starts again from day 1.',
     }
     const answer = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options)
     if (answer.response !== 0) return false

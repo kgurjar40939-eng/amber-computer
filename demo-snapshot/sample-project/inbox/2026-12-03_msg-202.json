@@ -1,0 +1,9 @@
+{
+  "id": "msg-202",
+  "date": "2026-12-03",
+  "from": "submittals@kestrel.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "SWGR-01 busbar material",
+  "body": "Hello,\n\nTo confirm for SWGR-01: our busbars are tinned copper as per your specification, and the short-circuit rating is as per the submittal.\n\nSubmittals engineer, Kestrel Switchgear Pvt Ltd",
+  "attachments": []
+}

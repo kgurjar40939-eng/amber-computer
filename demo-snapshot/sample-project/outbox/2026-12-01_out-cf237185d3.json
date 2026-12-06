@@ -1,0 +1,11 @@
+{
+  "id": "out-cf237185d3",
+  "date": "2026-12-01",
+  "from": "site-team@project-alpha.example.com",
+  "to": "pm@orion-ups.example.com",
+  "subject": "Overdue Submittal S-004: UPS-01 UPS system",
+  "body": "Dear Orion UPS Solutions team,\\n\\nSubmittal S-004 for UPS-01 (UPS system 4 x 500 kVA) was required by 2026-11-20 and is now overdue. Please submit as soon as possible.\\n\\nRegards,\\nProject Engineer",
+  "attachments": [],
+  "job_id": "job-aeae54df",
+  "idempotency_key": "job-aeae54df:send_email:pm@orion-ups.example.com"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "msg-201",
+  "date": "2026-12-03",
+  "from": "sales@halden-power.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "RE: GEN-01 submittal and delivery",
+  "body": "Hello,\n\nThe GEN-01 submittal will be sent on 8 December 2026. We also have to tell you that the factory test bay is booked, so delivery of the generator set on PO-4503 moves from 10 February 2027 to 24 February 2027.\n\nSales engineer, Halden Power Systems",
+  "attachments": []
+}

@@ -276,7 +276,7 @@ export function JobsScreen() {
       if (await window.amber.jobs.loadDemo()) {
         open(NEW)
         setDayNote(null)
-        setInfo('Demo data loaded: nine finished jobs from a real run over five simulated days, one email waiting in Approvals, and the full audit log. Pick a job on the left.')
+        setInfo('Demo data loaded: the four demo jobs from a real run, finished over five simulated days, with the emails sent, memory and the audit log. Pick a job on the left.')
         setTimeout(() => void refresh(), 300)
       }
     } catch (e) {
@@ -324,7 +324,7 @@ export function JobsScreen() {
             <button type="button" className="btn ghost small-btn" onClick={() => void window.amber.jobs.openProject().catch((e) => setError(errorText(e)))} title="Open the test dataset (CSV tables, specs, photo, emails) in File Explorer">
               <Database aria-hidden /> Sample data
             </button>
-            <button type="button" className="btn ghost small-btn" onClick={() => void loadDemo()} title="Fill every screen with a finished real run: nine jobs, approvals, memory and the audit log">
+            <button type="button" className="btn ghost small-btn" onClick={() => void loadDemo()} title="Fill every screen with a recorded real run: four finished jobs, the emails sent, memory and the audit log">
               <Sparkles aria-hidden /> Load demo data
             </button>
           </div>

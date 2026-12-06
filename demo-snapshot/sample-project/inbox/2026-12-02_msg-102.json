@@ -1,0 +1,9 @@
+{
+  "id": "msg-102",
+  "date": "2026-12-02",
+  "from": "pm@orion-ups.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "RE: UPS-01 submittal",
+  "body": "Hello,\n\nThe UPS-01 submittal will reach you by 4 December 2026. Our battery autonomy calculation is being checked.\n\nProject manager, Orion UPS Solutions",
+  "attachments": []
+}

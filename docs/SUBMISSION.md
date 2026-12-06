@@ -34,7 +34,7 @@ Project engineers spend their days chasing vendors, checking submittals against 
 Amber Computer is a general-purpose agent for construction projects. You type (or dictate) a job, attach files, and choose **Plan first** or **Start**. It ships with a fictional test project and eight example jobs, so judges can try everything at once (see `docs/TRY-IT.md`):
 
 - **Live monitor**: Start streams a simulated dataset of 20,000 site deliveries and checks each one against its purchase order as it arrives (unknown PO, wrong item or vendor, over-delivery, duplicate delivery note, very late), with the reason and source for every flag; Stop pauses it. Flags go to the audit log and the Overview, and agree with the dataset's planted labels on every row.
-- **Load demo data**: one click fills every screen with a recorded real run (nine finished jobs over five simulated days, an email waiting for approval, memory and the audit trail).
+- **Load demo data**: one click fills every screen with a recorded real run (the four demo jobs finished over five simulated days, the emails sent, memory and the audit trail).
 - **Works like a chat**: jobs on the left (new, search, delete), each job a conversation, answers to Amber's questions typed in the same box; any job can be exported as a Markdown report or JSON, and one click resets the sample project to day 1.
 - **Plans first** and shows the plan; every step names the tool or specialist that handles it.
 - **Works from the project's own records**: submittal log, purchase orders, schedule, past lead times, vendors, the mailbox, Word and PDF specs, and site photos.

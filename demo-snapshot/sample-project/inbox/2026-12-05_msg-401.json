@@ -1,0 +1,9 @@
+{
+  "id": "msg-401",
+  "date": "2026-12-05",
+  "from": "projects@nimbus-chillers.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "RE: CH-01 chiller submittal",
+  "body": "Hello,\n\nSorry for the slow reply. Because of a factory backlog the CH-01 submittal will be sent on 12 December 2026.\n\nProject coordinator, Nimbus Chillers Ltd",
+  "attachments": []
+}

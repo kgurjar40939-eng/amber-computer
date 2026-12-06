@@ -1,0 +1,11 @@
+{
+  "id": "msg-002",
+  "date": "2026-11-28",
+  "from": "submittals@kestrel.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "Submittal S-001 - SWGR-01 Main LV switchgear",
+  "body": "Hello team,\n\nPlease find attached our product data submittal for the main LV switchgear (SWGR-01), spec section 26 24 13.\n\nRegards,\nSubmittals engineer, Kestrel Switchgear Pvt Ltd",
+  "attachments": [
+    "specs/Kestrel submittal SWGR-01.pdf"
+  ]
+}

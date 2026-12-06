@@ -71,7 +71,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 </table>
 
 <h2>6. Start the demo again from day 1</h2>
-<p>To see every screen full of results at once, click <b>Load demo data</b> (bottom left of Command Center): it loads a recorded real run with nine finished jobs, one email waiting for approval and the full audit log.</p>
+<p>To see every screen full of results at once, click <b>Load demo data</b> (bottom left of Command Center): it loads a recorded real run with the four demo jobs finished, the emails sent, memory and the audit log.</p>
 <p>In Command Center, click <b>Reset sample data</b> (bottom left) and confirm. Every job is deleted and the sample project goes back to day 1. The full list of things to try with the sample data is in <b>docs/TRY-IT.md</b> on the project's GitHub page. <b>Sample data</b> (next to it) opens the dataset folder; the whole dataset with an answer key of every planted problem is in <b>docs/DATASET.md</b> and the Excel workbook <b>Project-Alpha-sample-data.xlsx</b> on the Releases page.</p>
 
 <h2>7. For developers: run from source</h2>

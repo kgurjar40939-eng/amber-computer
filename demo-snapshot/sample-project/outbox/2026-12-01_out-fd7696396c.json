@@ -1,0 +1,11 @@
+{
+  "id": "out-fd7696396c",
+  "date": "2026-12-01",
+  "from": "site-team@project-alpha.example.com",
+  "to": "projects@nimbus-chillers.example.com",
+  "subject": "Overdue Submittal S-002: CH-01 Air-cooled chillers",
+  "body": "Dear Nimbus Chillers team,\\n\\nSubmittal S-002 for CH-01 (Air-cooled chillers) was required by 2026-11-10 and is now significantly overdue. Please provide the submittal immediately.\\n\\nRegards,\\nProject Engineer",
+  "attachments": [],
+  "job_id": "job-aeae54df",
+  "idempotency_key": "job-aeae54df:send_email:projects@nimbus-chillers.example.com"
+}

@@ -5,7 +5,7 @@ Record the installed app (or `npm run dev`) full screen, 1440×900 or larger.
 **Before recording**, choose one:
 
 - **Live (recommended for the main part):** open **Command Center**, click **Reset sample data** (bottom left) and confirm. Every job is deleted and the sample project goes back to day 1. Make sure a Gemini or Groq key is saved in **Settings › AI models**.
-- **Instant (no waiting):** click **Load demo data** instead. Every screen fills with a recorded real run: nine finished jobs with reports, one email waiting in Approvals, memory, Overview numbers and the full audit log. Use it to show the finished results, Overview, Approvals and Audit without waiting for the model; then run one short job live (e.g. the delivery-note photo, about 15 seconds).
+- **Instant (no waiting):** click **Load demo data** instead. Every screen fills with a recorded real run: the four demo jobs finished with reports, the emails sent, memory, Overview numbers and the audit log. Use it to show the finished results, Overview, Approvals and Audit without waiting for the model; then run one short job live (e.g. the delivery-note photo, about 15 seconds).
 
 Free-tier note: Gemini allows 15 requests a minute, so Amber paces itself on long jobs and a step can pause for up to a minute. Cut those pauses in editing, or speak over them.
 

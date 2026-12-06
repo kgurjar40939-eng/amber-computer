@@ -1,0 +1,9 @@
+{
+  "id": "msg-003",
+  "date": "2026-11-26",
+  "from": "apps@corvid-controls.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "BMS-01 submittal timing",
+  "body": "Hello,\n\nThe BMS-01 submittal is with our design team. Expect it in the first week of December.\n\nApplications engineer, Corvid Controls",
+  "attachments": []
+}

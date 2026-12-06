@@ -1,0 +1,31 @@
+[
+  {
+    "type": "fail_once",
+    "tool": "any_read",
+    "error": "Project file server timed out (simulated outage)"
+  },
+  {
+    "type": "inbox",
+    "message": {
+      "id": "msg-101",
+      "date": "2026-12-02",
+      "from": "submittals@vantara-fire.example.com",
+      "to": "site-team@project-alpha.example.com",
+      "subject": "RE: FIRE-01 clean agent suppression submittal",
+      "body": "Hello,\n\nApologies for the delay. We submitted the FIRE-01 submittal today, 2 December 2026, through your document portal.\n\nSubmittals desk, Vantara Fire Systems",
+      "attachments": []
+    }
+  },
+  {
+    "type": "inbox",
+    "message": {
+      "id": "msg-102",
+      "date": "2026-12-02",
+      "from": "pm@orion-ups.example.com",
+      "to": "site-team@project-alpha.example.com",
+      "subject": "RE: UPS-01 submittal",
+      "body": "Hello,\n\nThe UPS-01 submittal will reach you by 4 December 2026. Our battery autonomy calculation is being checked.\n\nProject manager, Orion UPS Solutions",
+      "attachments": []
+    }
+  }
+]
