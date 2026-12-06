@@ -58,3 +58,33 @@
   --content-w: 760px;
   --chat-w: 780px;
 }
+
+/* Light theme (the default): white and light-grey surfaces, slate and navy text, a muted amber
+   accent dark enough for white button text, muted red for failures. Set by <html data-theme>. */
+:root[data-theme='light'] {
+  --green-300: #8a5208;
+  --green-500: #a8650a;
+  --green-700: #d9a55c;
+  --green-900: #8a5208;
+  --green-wash: rgba(168, 101, 10, 0.09);
+
+  --ink: #f3f4f6;
+  --sidebar: #eceef1;
+  --surface: #ffffff;
+  --surface-raised: #f8f9fb;
+  --hover: rgba(15, 23, 42, 0.05);
+  --border: #e1e5ea;
+  --border-strong: #cbd2da;
+  --steel: #334155;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --warn: #b45309;
+  --danger: #b42318;
+
+  --on-green: #ffffff;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

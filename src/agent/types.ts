@@ -1,5 +1,5 @@
 import type { ToolChatResult, ToolMessage, ToolSpec } from '../main/ai/toolChat'
-import type { Conflict, JobStatus, PlanStep, Report, Source, Waiting } from '../shared/jobs'
+import type { Conflict, JobOptions, JobStatus, PlanStep, Report, Source, Waiting } from '../shared/jobs'
 
 // Types for the agent core. The data shapes the screen and the MCP server also use live in
 // src/shared/jobs.ts and are re-exported here. No Electron imports anywhere under src/agent/.
@@ -12,6 +12,7 @@ export interface Job {
   id: string
   goal: string
   status: JobStatus
+  options: JobOptions
   plan: PlanStep[]
   messages: ToolMessage[]
   report: Report | null

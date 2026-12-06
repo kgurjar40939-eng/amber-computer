@@ -14,6 +14,9 @@ import { undoAction } from './tools/write'
 import { attachmentProblem, redact } from './security'
 import { audit, listAudit, verifyAudit } from './audit'
 import { DEFAULT_POLICY, type Policy } from './policy'
+import { buildOverview } from './overview'
+import { cleanJobOptions } from '../shared/jobs'
+import type { JobOptions, Overview, PendingApproval } from '../shared/jobs'
 import type { Job, JobSummary, JobView, MemoryFact, ModelFn, SpecialistInfo } from './types'
 
 // The agent core's public face, shared by the desktop app (IPC), the MCP server and the tests.
@@ -82,10 +85,14 @@ export class Agent {
     })
   }
 
-  /** Creates a job from a goal in plain English and starts it in the background. */
-  startJob(goal: string, attachments: string[] = []): Job {
+  /**
+   * Creates a job from a goal in plain English and starts it in the background. Options: plan-only
+   * mode, priority, deadline, output format and extra approvals (defaults when left out).
+   */
+  startJob(goal: string, attachments: string[] = [], options: Partial<JobOptions> = {}): Job {
     const clean = goal.trim()
     if (!clean) throw new Error('A job needs a goal')
+    const settings = cleanJobOptions(options)
     const files = this.attach(attachments)
     const memory = relevantMemory(this.db, clean)
     const now = Date.now()
@@ -93,10 +100,11 @@ export class Agent {
       id: `job-${randomUUID().slice(0, 8)}`,
       goal: clean,
       status: 'running',
+      options: settings,
       plan: [],
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: firstMessage(clean, files, memory, this.project.today().today) },
+        { role: 'user', content: firstMessage(clean, files, memory, this.project.today().today, settings) },
       ],
       report: null,
       conflicts: [],
@@ -106,7 +114,7 @@ export class Agent {
       updatedAt: now,
     }
     this.db.insertJob(job)
-    audit(this.db, { actor: 'user', action: 'job.started', jobId: job.id, target: clean, outcome: 'ok', details: { attachments: files, memory_given: job.memoryUsed } })
+    audit(this.db, { actor: 'user', action: 'job.started', jobId: job.id, target: clean, outcome: 'ok', details: { attachments: files, memory_given: job.memoryUsed, options: settings } })
     this.log(`started ${job.id}: ${clean}`)
     void this.kick(job.id)
     return job
@@ -166,6 +174,7 @@ export class Agent {
       id: job.id,
       goal: job.goal,
       status: job.status,
+      options: job.options,
       plan: job.plan,
       waiting: job.waiting,
       conflicts: job.conflicts,
@@ -180,17 +189,54 @@ export class Agent {
   }
 
   listJobs(): JobSummary[] {
-    return this.db.listJobs().map((j) => ({ id: j.id, goal: j.goal, status: j.status, created_at: j.createdAt, updated_at: j.updatedAt }))
+    return this.db.listJobs().map((j) => ({ id: j.id, goal: j.goal, status: j.status, options: j.options, created_at: j.createdAt, updated_at: j.updatedAt }))
+  }
+
+  /**
+   * A person approves the plan of a plan-only job: from now on it may change records and ask for
+   * emails and orders (which still need their own approval). An optional note goes to the agent.
+   */
+  approvePlan(jobId: string, note = ''): JobView {
+    const job = this.db.getJob(jobId)
+    if (!job || job.options.mode !== 'plan') throw new Error(`${jobId} is not waiting for a plan approval`)
+    if (job.status !== 'waiting_human') throw new Error(`${jobId} has not finished planning yet`)
+    job.options = { ...job.options, mode: 'run' }
+    this.db.saveJob(job)
+    audit(this.db, { actor: 'user', action: 'plan.approved', jobId, target: job.goal, outcome: 'approved', details: { note } })
+    return this.answer(jobId, `The plan is approved. Carry it out now${note.trim() ? `, taking this into account: ${note.trim()}` : ''}. Changes to records are allowed; emails and orders still go to a person for approval.`)
+  }
+
+  /** Every approval waiting for a person, across all jobs (the Approvals screen). */
+  pendingApprovals(): PendingApproval[] {
+    return this.db.listJobs().flatMap((job) =>
+      this.db
+        .approvalsFor(job.id)
+        .filter((a) => a.status === 'pending')
+        .map((a) => ({
+          id: a.id,
+          job_id: job.id,
+          job_goal: job.goal,
+          summary: a.summary,
+          tool: a.payload.tool,
+          args: a.payload.args,
+          asked_at: a.actionId ? (this.db.getAction(a.actionId)?.at ?? null) : null,
+        })),
+    )
+  }
+
+  /** The Overview screen: counts with their sources, and recent audit events. */
+  overview(): Overview {
+    return buildOverview(this)
   }
 
   /** A human approves or rejects an irreversible action. The job continues once nothing is pending. */
-  decide(approvalId: number, approve: boolean): JobView {
+  decide(approvalId: number, approve: boolean, note = ''): JobView {
     const approval = this.db.getApproval(approvalId)
     if (!approval) throw new Error(`There is no approval #${approvalId}`)
     if (approval.status !== 'pending') throw new Error(`Approval #${approvalId} was already ${approval.status}`)
     const job = this.db.getJob(approval.jobId)!
     this.db.transaction(() => {
-      this.db.decideApproval(approvalId, approve)
+      this.db.decideApproval(approvalId, approve, note.trim().slice(0, 2000))
       this.db.addAction({ jobId: job.id, kind: 'approval', name: approval.payload.tool, input: { approval_id: approvalId }, output: { decision: approve ? 'approved' : 'rejected', by: 'human' }, status: approve ? 'done' : 'rejected', day: this.project.today().today })
       const stillPending = this.db.approvalsFor(job.id).some((a) => a.status === 'pending')
       if (!stillPending && job.status === 'waiting_approval') {
@@ -198,7 +244,7 @@ export class Agent {
         this.db.saveJob(job)
       }
     })
-    audit(this.db, { actor: 'user', action: 'approval.decided', jobId: job.id, target: approval.summary, outcome: approve ? 'approved' : 'rejected', details: { approval_id: approvalId, tool: approval.payload.tool, idempotency_key: approval.payload.idempotency_key } })
+    audit(this.db, { actor: 'user', action: 'approval.decided', jobId: job.id, target: approval.summary, outcome: approve ? 'approved' : 'rejected', details: { approval_id: approvalId, tool: approval.payload.tool, idempotency_key: approval.payload.idempotency_key, changes_requested: note || undefined } })
     this.onUpdate(job.id)
     if (this.db.getJob(job.id)!.status === 'running') void this.kick(job.id)
     return this.getJob(job.id)!

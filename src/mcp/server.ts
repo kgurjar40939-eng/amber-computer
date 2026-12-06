@@ -51,11 +51,18 @@ server.registerTool(
   {
     description:
       'Gives Amber a construction job in plain English (e.g. "Chase every submittal more than a week late"). Starts it in the background and returns its id; follow it with get_job. Irreversible actions wait for approve_action.',
-    inputSchema: { goal: z.string().describe('The job, as you would hand it to a colleague'), attachments: z.array(z.string()).optional().describe('Optional file paths (photos, documents) to attach'), wait_seconds: waitSeconds },
+    inputSchema: { goal: z.string().describe('The job, as you would hand it to a colleague'), attachments: z.array(z.string()).optional().describe('Optional file paths (photos, documents) to attach'),
+      mode: z.enum(['run', 'plan']).optional().describe('plan: Amber plans with read-only tools and waits for approve_plan before changing anything'),
+      priority: z.enum(['normal', 'high', 'urgent']).optional(),
+      deadline: z.string().optional().describe('YYYY-MM-DD on the project calendar'),
+      output: z.enum(['summary', 'report', 'table']).optional(),
+      approve_record_changes: z.boolean().optional().describe('Also ask a person before any project record is changed'),
+      wait_seconds: waitSeconds,
+    },
   },
-  ({ goal, attachments, wait_seconds }) =>
+  ({ goal, attachments, mode, priority, deadline, output, approve_record_changes, wait_seconds }) =>
     safe(async () => {
-      const job = agent.startJob(goal, attachments ?? [])
+      const job = agent.startJob(goal, attachments ?? [], { mode, priority, deadline, output, approveRecordChanges: approve_record_changes })
       await settle([job.id], wait_seconds)
       const now = agent.getJob(job.id)!
       return { job_id: job.id, status: now.status, pending_approvals: now.pending_approvals, note: 'Call get_job to see the plan, the action log, pending approvals and the report.' }
@@ -85,6 +92,20 @@ server.registerTool(
       const view = agent.decide(approval_id, approve)
       await settle([view.id], wait_seconds)
       return agent.getJob(view.id)
+    }),
+)
+
+server.registerTool(
+  'approve_plan',
+  {
+    description: 'Approves the plan of a job started with mode "plan", so it may carry it out (emails and orders still need approve_action).',
+    inputSchema: { job_id: z.string(), note: z.string().optional().describe('Optional instruction to take into account'), wait_seconds: waitSeconds },
+  },
+  ({ job_id, note, wait_seconds }) =>
+    safe(async () => {
+      agent.approvePlan(job_id, note ?? '')
+      await settle([job_id], wait_seconds)
+      return agent.getJob(job_id)
     }),
 )
 

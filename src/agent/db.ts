@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
+import { cleanJobOptions } from '../shared/jobs'
 import type { Action, ActionKind, Approval, Job, JobStatus, MemoryFact, Source } from './types'
 
 // The agent's own SQLite file (node:sqlite). In the app: userData\amber-jobs.db; outside the app:
@@ -73,6 +74,8 @@ const MIGRATIONS: string[] = [
      hash TEXT NOT NULL
    );
    CREATE INDEX audit_by_job ON audit_events(job_id, id);`,
+  // 3: per-job options (mode, priority, deadline, output format, extra approvals).
+  `ALTER TABLE jobs ADD COLUMN options TEXT NOT NULL DEFAULT '{}';`,
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS.length
@@ -121,6 +124,7 @@ interface JobRow {
   conflicts: string
   waiting: string | null
   memory_used: string
+  options: string
   created_at: number
   updated_at: number
 }
@@ -143,6 +147,7 @@ const toJob = (r: JobRow): Job => ({
   id: r.id,
   goal: r.goal,
   status: r.status,
+  options: cleanJobOptions(parse(r.options, {})),
   plan: parse(r.plan, []),
   messages: parse(r.messages, []),
   report: parse(r.report, null),
@@ -273,15 +278,15 @@ export class AgentDb {
 
   insertJob(job: Job): void {
     this.db
-      .prepare('INSERT INTO jobs (id, goal, status, plan, messages, report, conflicts, waiting, memory_used, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(job.id, job.goal, job.status, JSON.stringify(job.plan), JSON.stringify(job.messages), job.report ? JSON.stringify(job.report) : null, JSON.stringify(job.conflicts), job.waiting ? JSON.stringify(job.waiting) : null, JSON.stringify(job.memoryUsed), job.createdAt, job.updatedAt)
+      .prepare('INSERT INTO jobs (id, goal, status, options, plan, messages, report, conflicts, waiting, memory_used, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(job.id, job.goal, job.status, JSON.stringify(job.options), JSON.stringify(job.plan), JSON.stringify(job.messages), job.report ? JSON.stringify(job.report) : null, JSON.stringify(job.conflicts), job.waiting ? JSON.stringify(job.waiting) : null, JSON.stringify(job.memoryUsed), job.createdAt, job.updatedAt)
   }
 
   saveJob(job: Job): void {
     job.updatedAt = Date.now()
     this.db
-      .prepare('UPDATE jobs SET status = ?, plan = ?, messages = ?, report = ?, conflicts = ?, waiting = ?, memory_used = ?, updated_at = ? WHERE id = ?')
-      .run(job.status, JSON.stringify(job.plan), JSON.stringify(job.messages), job.report ? JSON.stringify(job.report) : null, JSON.stringify(job.conflicts), job.waiting ? JSON.stringify(job.waiting) : null, JSON.stringify(job.memoryUsed), job.updatedAt, job.id)
+      .prepare('UPDATE jobs SET status = ?, options = ?, plan = ?, messages = ?, report = ?, conflicts = ?, waiting = ?, memory_used = ?, updated_at = ? WHERE id = ?')
+      .run(job.status, JSON.stringify(job.options), JSON.stringify(job.plan), JSON.stringify(job.messages), job.report ? JSON.stringify(job.report) : null, JSON.stringify(job.conflicts), job.waiting ? JSON.stringify(job.waiting) : null, JSON.stringify(job.memoryUsed), job.updatedAt, job.id)
   }
 
   getJob(id: string): Job | null {
@@ -344,8 +349,11 @@ export class AgentDb {
     return this.approvalsFor(jobId).find((a) => a.payload.tool_call_id === toolCallId) ?? null
   }
 
-  decideApproval(id: number, approve: boolean): void {
-    this.db.prepare('UPDATE approvals SET status = ?, decided_at = ? WHERE id = ?').run(approve ? 'approved' : 'rejected', Date.now(), id)
+  /** Records a decision; a note (e.g. the changes a person asks for) is kept with the approval. */
+  decideApproval(id: number, approve: boolean, note = ''): void {
+    const approval = this.getApproval(id)
+    const payload = note && approval ? JSON.stringify({ ...approval.payload, decision_note: note }) : null
+    this.db.prepare('UPDATE approvals SET status = ?, decided_at = ?, payload = COALESCE(?, payload) WHERE id = ?').run(approve ? 'approved' : 'rejected', Date.now(), payload, id)
   }
 
   linkApproval(id: number, actionId: number): void {

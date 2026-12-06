@@ -1,3 +1,4 @@
+import { DEFAULT_JOB_OPTIONS, type JobOptions } from '../shared/jobs'
 import type { MemoryFact } from './types'
 
 // The system prompt. It describes how a careful project engineer works; it holds no job-specific
@@ -23,9 +24,23 @@ How you work:
 
 Call one or more tools in every reply until the job is finished.`
 
-/** The first message of a job: the goal, attached files, and project memory marked as such. */
-export function firstMessage(goal: string, attachments: string[], memory: MemoryFact[], today: string): string {
+const OUTPUT: Record<JobOptions['output'], string> = {
+  summary: 'Keep the final report short: a few sentences and the key findings.',
+  report: 'Write a full report with every finding and its sources.',
+  table: 'Write the report so findings and at-risk items read well as a table, one item per row.',
+}
+
+/** The first message of a job: the goal, how to run it, attached files, and project memory marked as such. */
+export function firstMessage(goal: string, attachments: string[], memory: MemoryFact[], today: string, options: JobOptions = DEFAULT_JOB_OPTIONS): string {
   const parts = [`Job: ${goal}`, `Today (simulated): ${today}`]
+  const how = [`Priority: ${options.priority}.`, options.deadline ? `Deadline: ${options.deadline}.` : '', OUTPUT[options.output]].filter(Boolean)
+  if (options.approveRecordChanges) how.push('Every change to a project record needs a person’s approval in this job.')
+  if (options.mode === 'plan') {
+    how.push(
+      'Plan only: gather what you need with read-only tools and set your plan, but change nothing. When the plan is ready, call ask_human with the question "Approve this plan?" and a short list of what you will do. You will be told when it is approved.',
+    )
+  }
+  parts.push(how.join(' '))
   if (attachments.length) parts.push(`Attached to this job: ${attachments.join(', ')}`)
   if (memory.length) {
     parts.push(

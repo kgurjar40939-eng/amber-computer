@@ -2,6 +2,34 @@
 // screen. Plain types only: no code, no Node or browser APIs.
 
 export type JobStatus = 'running' | 'waiting_approval' | 'waiting_event' | 'waiting_human' | 'done' | 'failed'
+
+/** How a job should run, chosen when it is started. */
+export interface JobOptions {
+  /** plan: Amber plans with read-only tools and waits until a person approves the plan. */
+  mode: 'run' | 'plan'
+  priority: 'normal' | 'high' | 'urgent'
+  /** YYYY-MM-DD on the project calendar, or null. */
+  deadline: string | null
+  /** summary: a few sentences · report: a detailed report · table: one item per row. */
+  output: 'summary' | 'report' | 'table'
+  /** Also ask before changing project records, not only before emails and orders. */
+  approveRecordChanges: boolean
+}
+
+export const DEFAULT_JOB_OPTIONS: JobOptions = { mode: 'run', priority: 'normal', deadline: null, output: 'report', approveRecordChanges: false }
+
+/** Keeps only valid options (from the window or an MCP client), with defaults for the rest. */
+export function cleanJobOptions(raw: unknown): JobOptions {
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback)
+  return {
+    mode: pick(o.mode, ['run', 'plan'] as const, DEFAULT_JOB_OPTIONS.mode),
+    priority: pick(o.priority, ['normal', 'high', 'urgent'] as const, DEFAULT_JOB_OPTIONS.priority),
+    deadline: typeof o.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.deadline) ? o.deadline : null,
+    output: pick(o.output, ['summary', 'report', 'table'] as const, DEFAULT_JOB_OPTIONS.output),
+    approveRecordChanges: o.approveRecordChanges === true,
+  }
+}
 export type ActionKind = 'tool' | 'specialist' | 'model' | 'approval' | 'error' | 'retry'
 export type Risk = 'read' | 'reversible' | 'irreversible' | 'control'
 
@@ -91,7 +119,7 @@ export interface Approval {
   jobId: string
   actionId: number | null
   summary: string
-  payload: { tool: string; args: Record<string, unknown>; tool_call_id: string; idempotency_key: string }
+  payload: { tool: string; args: Record<string, unknown>; tool_call_id: string; idempotency_key: string; decision_note?: string }
   status: 'pending' | 'approved' | 'rejected'
   decidedAt: number | null
 }
@@ -109,6 +137,7 @@ export interface JobView {
   id: string
   goal: string
   status: JobStatus
+  options: JobOptions
   plan: PlanStep[]
   waiting: Waiting | null
   conflicts: Conflict[]
@@ -125,6 +154,7 @@ export interface JobSummary {
   id: string
   goal: string
   status: JobStatus
+  options: JobOptions
   created_at: number
   updated_at: number
 }
@@ -136,6 +166,39 @@ export interface SpecialistInfo {
   purpose: string
   input_schema: Record<string, unknown>
   output: string
+}
+
+/** An approval waiting for a person, with the job it belongs to (the Approvals screen). */
+export interface PendingApproval {
+  id: number
+  job_id: string
+  job_goal: string
+  summary: string
+  tool: string
+  args: Record<string, unknown>
+  asked_at: number | null
+}
+
+/** A number on the Overview screen, with where it comes from. */
+export interface OverviewMetric {
+  label: string
+  value: number
+  source: string
+  /** The items behind the number, e.g. submittal ids. */
+  items: string[]
+}
+
+export interface Overview {
+  today: string
+  day: number
+  metrics: OverviewMetric[]
+  recent: { at: number; actor: string; action: string; job_id: string | null; target: string | null; outcome: string }[]
+}
+
+/** The audit log as the Audit screen and get_audit show it. */
+export interface AuditView {
+  verified: { ok: boolean; checked: number; brokenAt: number | null }
+  events: { id: number; at: number; actor: string; action: string; job_id: string | null; target: string | null; outcome: string; details: unknown }[]
 }
 
 export interface DayResult {

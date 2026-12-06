@@ -17,6 +17,17 @@ export function SettingsScreen() {
     <div className="page">
       <PageHead title="General" />
       {message && <Notice kind="error">{message}</Notice>}
+      <Card title="Appearance">
+        <Setting title="Theme" hint="Light is easier to read in bright offices; dark is easier on the eyes at night.">
+          <div className="segmented" role="group" aria-label="Theme">
+            {(['light', 'dark'] as const).map((t) => (
+              <button key={t} type="button" className={settings.theme === t ? 'active' : ''} aria-pressed={settings.theme === t} onClick={() => void updateSettings({ theme: t })}>
+                {t === 'light' ? 'Light' : 'Dark'}
+              </button>
+            ))}
+          </div>
+        </Setting>
+      </Card>
       <Card title="Custom instructions" hint="What Amber should know about you and how it should answer. Used in every chat.">
         <textarea
           className="textarea"

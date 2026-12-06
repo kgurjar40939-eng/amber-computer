@@ -1,8 +1,8 @@
 import { PanelLeftClose, PanelLeftOpen, Pause, Pin, Play, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Conversation } from '@shared/types'
-import { NAV_SCREENS, screenById } from '../screens'
-import { useStore } from '../store'
+import { NAV_GROUPS, NAV_UNGROUPED, screenById } from '../screens'
+import { onAmberEvent, useStore } from '../store'
 import { Emblem, Wordmark } from './ui'
 
 function NavButton({
@@ -43,6 +43,15 @@ export function Sidebar() {
   const status = useStore((s) => s.status)
   const { newConversation, openConversation } = useStore.getState()
   const [recents, setRecents] = useState<Conversation[]>([])
+  // The number of approvals waiting, shown next to Approvals and kept current as jobs change.
+  const [pendingApprovals, setPendingApprovals] = useState(0)
+  useEffect(() => {
+    const load = (): void => void window.amber.jobs.approvals().then((list) => setPendingApprovals(list.length)).catch(() => undefined)
+    load()
+    return onAmberEvent((event) => {
+      if (event.type === 'jobs:update') load()
+    })
+  }, [])
 
   useEffect(() => {
     void window.amber.chat
@@ -77,19 +86,27 @@ export function Sidebar() {
       </div>
 
       <div className="sidebar-section">
-        {NAV_SCREENS.map((item) => (
-          <NavButton
-            key={item.id}
-            label={item.label}
-            icon={item.icon}
-            active={screen === item.id}
-            collapsed={collapsed}
-            onClick={() => {
-              // Chat opens a fresh conversation.
-              if (item.id === 'chat') newConversation(null)
-              setScreen(item.id)
-            }}
-          />
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title} className="nav-group" role="group" aria-label={group.title}>
+            {!collapsed && <div className="sidebar-heading">{group.title}</div>}
+            {group.screens.map((item) => (
+              <NavButton
+                key={item.id}
+                label={item.id === 'approvals' && pendingApprovals > 0 ? `${item.label} (${pendingApprovals})` : item.label}
+                icon={item.icon}
+                active={screen === item.id}
+                collapsed={collapsed}
+                onClick={() => {
+                  // Chat opens a fresh conversation.
+                  if (item.id === 'chat') newConversation(null)
+                  setScreen(item.id)
+                }}
+              />
+            ))}
+          </div>
+        ))}
+        {NAV_UNGROUPED.map((item) => (
+          <NavButton key={item.id} label={item.label} icon={item.icon} active={screen === item.id} collapsed={collapsed} onClick={() => setScreen(item.id)} />
         ))}
       </div>
 

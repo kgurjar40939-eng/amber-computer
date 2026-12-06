@@ -133,6 +133,38 @@ function AnswerBox({ job, onDone }: { job: JobView; onDone(): void }) {
   )
 }
 
+/** A plan-only job has made its plan: approve it to let Amber carry it out, or ask for changes. */
+function PlanApproval({ job, onDone }: { job: JobView; onDone(): void }) {
+  const [note, setNote] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const act = async (fn: () => Promise<unknown>): Promise<void> => {
+    try {
+      await fn()
+      setNote('')
+      onDone()
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+  return (
+    <div className="approval">
+      <strong>The plan is ready for your review</strong>
+      {job.waiting?.question && <span className="small">{job.waiting.question}</span>}
+      <span className="muted small">Nothing has been changed yet. Approving lets Amber carry out the plan below; emails and orders will still come to you for approval.</span>
+      <textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional: what to change or keep in mind" aria-label="Notes on the plan" />
+      {error && <div className="notice error">{error}</div>}
+      <div className="row">
+        <button type="button" className="btn primary" onClick={() => void act(() => window.amber.jobs.approvePlan(job.id, note))}>
+          Approve plan and run
+        </button>
+        <button type="button" className="btn" disabled={!note.trim()} onClick={() => void act(() => window.amber.jobs.answer(job.id, `Please change the plan: ${note}`))}>
+          Ask for changes
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void }) {
   const report = job.report
   const conflicts = report?.conflicts ?? job.conflicts
@@ -141,7 +173,11 @@ export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void 
       <div className="stack">
         <div className="row">
           <span className={`tag ${statusClass(job.status)}`}>{STATUS_LABEL[job.status]}</span>
-          <span className="muted small">{job.id}</span>
+          <span className="muted small">
+            {job.id} · {job.options.mode === 'plan' ? 'plan first' : 'run'} · {job.options.priority} priority
+            {job.options.deadline ? ` · due ${job.options.deadline}` : ''}
+            {job.options.approveRecordChanges ? ' · record changes need approval' : ''}
+          </span>
         </div>
         <h2 style={{ margin: 0 }}>{job.goal}</h2>
       </div>
@@ -152,7 +188,7 @@ export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void 
           {job.waiting?.until ? ` (until ${job.waiting.until})` : ''}. Press Next day to move the project clock forward.
         </div>
       )}
-      {job.status === 'waiting_human' && <AnswerBox job={job} onDone={onChanged} />}
+      {job.status === 'waiting_human' && (job.options.mode === 'plan' ? <PlanApproval job={job} onDone={onChanged} /> : <AnswerBox job={job} onDone={onChanged} />)}
       {job.pending_approvals.map((a) => (
         <ApprovalCard key={a.id} approval={a} onDone={onChanged} />
       ))}

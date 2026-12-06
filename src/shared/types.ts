@@ -1,8 +1,11 @@
 // Contracts shared by the main process, the preload script and the renderer.
-import type { DayResult, JobSummary, JobView, MemoryFact, SpecialistInfo } from './jobs'
+import type { AuditView, DayResult, JobOptions, JobSummary, JobView, MemoryFact, Overview, PendingApproval, SpecialistInfo } from './jobs'
 
 export type ScreenId =
   | 'jobs'
+  | 'overview'
+  | 'approvals'
+  | 'audit'
   | 'chat'
   | 'history'
   | 'projects'
@@ -50,6 +53,8 @@ export type VoiceLanguage = 'auto' | 'en' | 'hi'
 export interface Settings {
   /** Hide to the tray instead of quitting when the window is closed. */
   closeToTray: boolean
+  /** Light (default) or dark interface. */
+  theme: 'light' | 'dark'
   /** Start Amber when you sign in to Windows (installed app only). */
   launchAtLogin: boolean
   notifications: boolean
@@ -603,9 +608,22 @@ export interface AmberApi {
   jobs: {
     list(): Promise<JobSummary[]>
     get(id: string): Promise<JobView | null>
-    /** Starts a job from a goal in plain English, with optional attached files (paths on this PC). */
-    start(goal: string, attachments: string[]): Promise<JobSummary>
-    decide(approvalId: number, approve: boolean): Promise<JobView>
+    /** Starts a job from a goal in plain English, with optional attached files (paths on this PC) and options. */
+    start(goal: string, attachments: string[], options?: Partial<JobOptions>): Promise<JobSummary>
+    /** Approves the plan of a plan-only job, with an optional note for the agent. */
+    approvePlan(jobId: string, note?: string): Promise<JobView>
+    /** Every approval waiting for a person, across jobs. */
+    approvals(): Promise<PendingApproval[]>
+    /** The audit log (all jobs, or one) and whether its hash chain is intact. */
+    audit(jobId?: string): Promise<AuditView>
+    /** Counts with their sources, and recent activity. */
+    overview(): Promise<Overview>
+    /** Why a file cannot be attached, or null when it can (checked before a job starts). */
+    checkFile(path: string): Promise<string | null>
+    /** Whether Gemini or Groq keys are available (saved in Settings or in .env). */
+    keysStatus(): Promise<{ gemini: boolean; groq: boolean }>
+    /** Approve or reject; a note with a rejection asks the agent for changes. */
+    decide(approvalId: number, approve: boolean, note?: string): Promise<JobView>
     answer(jobId: string, answer: string): Promise<JobView>
     nextDay(): Promise<DayResult>
     today(): Promise<{ today: string; day: number }>
@@ -948,6 +966,12 @@ export const IPC = {
   jobsSpecialists: 'jobs:specialists',
   jobsMemory: 'jobs:memory',
   jobsPickFile: 'jobs:pickFile',
+  jobsApprovePlan: 'jobs:approvePlan',
+  jobsApprovals: 'jobs:approvals',
+  jobsAudit: 'jobs:audit',
+  jobsOverview: 'jobs:overview',
+  jobsCheckFile: 'jobs:checkFile',
+  jobsKeysStatus: 'jobs:keysStatus',
   event: 'amber:event',
 } as const
 

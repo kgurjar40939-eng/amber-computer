@@ -11,7 +11,7 @@ import { resumeVault, stopWatcher } from './obsidian/vault'
 import { onServiceChange } from './services'
 import { closeDatabase, openDatabase } from './storage/db'
 import { emergencyStopAutomation } from './system/automation'
-import { getSettings, loadSettings, updateSettings } from './storage/settings'
+import { getSettings, loadSettings, onSettingsChanged, updateSettings } from './storage/settings'
 import { initVoiceStatus, stopVoice } from './voice/host'
 import { applyHotkey, disposeWindows, initWindows, isAmberWindow } from './windows'
 
@@ -23,6 +23,8 @@ if (process.env.AMBER_USER_DATA) app.setPath('userData', process.env.AMBER_USER_
 
 const BRAND_INK = '#0F1412'
 const BRAND_TEXT = '#E8EDEA'
+/** Window background and title-bar colours for each theme (the bar's buttons are drawn by Windows). */
+const THEME_COLOURS = { dark: { background: BRAND_INK, symbol: BRAND_TEXT }, light: { background: '#F3F4F6', symbol: '#0F172A' } } as const
 const iconPath = (name: string): string => join(__dirname, '../../resources', name)
 
 let mainWindow: BrowserWindow | null = null
@@ -42,6 +44,7 @@ function visiblePosition(x?: number, y?: number, width = 0, height = 0): { x?: n
 
 function createMainWindow(): BrowserWindow {
   const { window: state } = getSettings()
+  const colours = THEME_COLOURS[getSettings().theme]
   const window = new BrowserWindow({
     title: 'Amber Computer',
     width: state.width,
@@ -50,10 +53,10 @@ function createMainWindow(): BrowserWindow {
     minWidth: 1024,
     minHeight: 680,
     show: false,
-    backgroundColor: BRAND_INK,
+    backgroundColor: colours.background,
     icon: iconPath('icon.ico'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: BRAND_INK, symbolColor: BRAND_TEXT, height: 40 },
+    titleBarOverlay: { color: colours.background, symbolColor: colours.symbol, height: 40 },
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
@@ -174,6 +177,13 @@ if (!app.requestSingleInstanceLock()) {
       background: BRAND_INK,
     })
     registerIpc(() => mainWindow)
+    // The title bar follows the theme when it is changed in Settings.
+    onSettingsChanged((settings, previous) => {
+      if (settings.theme === previous.theme || !mainWindow || mainWindow.isDestroyed()) return
+      const c = THEME_COLOURS[settings.theme]
+      mainWindow.setTitleBarOverlay({ color: c.background, symbolColor: c.symbol, height: 40 })
+      mainWindow.setBackgroundColor(c.background)
+    })
     startJobs()
     mainWindow = createMainWindow()
     createTray()

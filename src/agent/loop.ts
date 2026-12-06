@@ -4,7 +4,7 @@ import { isTransient, TransientError, type ToolContext, type ToolDef, type ToolO
 import type { AgentDb } from './db'
 import type { Project } from './project'
 import { audit } from './audit'
-import { authorize, type Policy } from './policy'
+import { authorize, policyFor, type Policy } from './policy'
 import { validate } from './schema'
 import { findInjection, redact } from './security'
 import { toolByName, toolSpecs } from './tools'
@@ -122,7 +122,6 @@ export class JobRunner {
 
   private async steps(jobId: string): Promise<void> {
     const { db, model, log } = this.deps
-    const tools = toolSpecs(this.deps.policy)
     let steps = 0
     let nudges = 0
     for (;;) {
@@ -130,6 +129,8 @@ export class JobRunner {
       const job = db.getJob(jobId)
       if (!job || job.status !== 'running') return
       db.acquireLease(jobId, this.deps.owner, LEASE_MS) // renew while working
+      // The tools offered follow this job's policy (a plan-only job sees no tools that change things).
+      const tools = toolSpecs(policyFor(this.deps.policy, job.options))
 
       const pending = pendingCalls(job.messages)
       if (pending.length > 0) {
@@ -243,7 +244,7 @@ export class JobRunner {
       return this.answer(job, call, { error: `There is no tool called ${call.function.name}` }, { jobId: job.id, kind: 'error', name: call.function.name, input: args, output: { error: 'unknown tool' }, status: 'failed', day })
     }
     // Every call goes through the policy first: allowed, needs a human's approval, or refused.
-    const decision = authorize(this.deps.policy, tool)
+    const decision = authorize(policyFor(this.deps.policy, job.options), tool)
     if (decision.kind === 'deny') {
       audit(this.deps.db, { actor: 'agent', action: 'tool.denied', jobId: job.id, target: tool.name, outcome: 'denied', details: { reason: decision.reason } })
       return this.answer(job, call, { error: decision.reason, kind: 'permission' }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error: decision.reason, kind: 'permission' }, status: 'failed', day })
@@ -370,7 +371,12 @@ export class JobRunner {
     }
     if (approval.status === 'pending') return
     if (approval.status === 'rejected') {
-      return this.answer(job, call, { rejected: true, note: 'A human rejected this. Do not try it again; mention it in the report.' }, { jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: approval.id, decision: 'rejected' }, status: 'rejected', day })
+      // "Request changes" is a rejection with a note: the agent may propose a corrected version.
+      const changes = approval.payload.decision_note
+      const reply = changes
+        ? { rejected: true, changes_requested: changes, note: 'A person asked for changes. Make them and propose the corrected action once; do not send the old version.' }
+        : { rejected: true, note: 'A human rejected this. Do not try it again; mention it in the report.' }
+      return this.answer(job, call, reply, { jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: approval.id, decision: changes ? 'changes requested' : 'rejected', note: changes ?? null }, status: 'rejected', day })
     }
     let out: ToolOutput
     try {

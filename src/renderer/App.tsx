@@ -39,10 +39,16 @@ export function App() {
   const screen = useStore((s) => s.screen)
   const onboarded = useStore((s) => s.settings.onboarded)
   const init = useStore((s) => s.init)
+  const theme = useStore((s) => s.settings.theme)
 
   useEffect(() => {
     void init()
   }, [init])
+
+  // Light or dark: every colour comes from the tokens in tokens.css, switched by this attribute.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   if (startupError) {
     return (

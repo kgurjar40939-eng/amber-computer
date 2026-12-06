@@ -78,6 +78,9 @@ interface AmberState {
   /** Only for a new, empty chat. A temporary chat is always answered by Amber, never Hermes. */
   setTemporary(on: boolean): void
   setScreen(screen: ScreenId): void
+  /** A job to show when the Command Center opens (from Overview, Approvals or Audit). */
+  focusJobId: string | null
+  openJob(id: string): void
   /** Loads settings and app info from the main process once at start-up. */
   init(): Promise<void>
   /** Saves a settings patch and keeps the UI in sync with what was actually stored. */
@@ -136,6 +139,8 @@ export const useStore = create<AmberState>((set, get) => ({
   installProgress: null,
 
   setScreen: (screen) => set({ screen }),
+  focusJobId: null,
+  openJob: (id) => set({ screen: 'jobs', focusJobId: id }),
   attachDocument: (doc) =>
     set((s) => ({ pendingDocuments: [...s.pendingDocuments.filter((d) => d.name !== doc.name), doc].slice(-5) })),
   detachDocument: (name) => set((s) => ({ pendingDocuments: s.pendingDocuments.filter((d) => d.name !== name) })),

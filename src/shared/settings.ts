@@ -23,6 +23,7 @@ const DEFAULT_PROVIDER_MODELS: Record<CloudProviderId, string> = {
 
 export const DEFAULT_SETTINGS: Settings = {
   closeToTray: true,
+  theme: 'light',
   launchAtLogin: false,
   notifications: true,
   sidebarCollapsed: false,
@@ -137,6 +138,7 @@ export function normalizeSettings(input: unknown): Settings {
   const cloud = ai.cloudProvider
   return {
     closeToTray: bool(raw.closeToTray, d.closeToTray),
+    theme: raw.theme === 'dark' || raw.theme === 'light' ? raw.theme : d.theme,
     launchAtLogin: bool(raw.launchAtLogin, d.launchAtLogin),
     notifications: bool(raw.notifications, d.notifications),
     sidebarCollapsed: bool(raw.sidebarCollapsed, d.sidebarCollapsed),

@@ -8,6 +8,9 @@ import {
   FolderKanban,
   FolderOpen,
   Info,
+  LayoutDashboard,
+  ScrollText,
+  ShieldQuestion,
   LifeBuoy,
   MessagesSquare,
   Mic,
@@ -28,7 +31,10 @@ import { FilesScreen } from './FilesScreen'
 import { HelpScreen } from './HelpScreen'
 import { HermesScreen } from './HermesScreen'
 import { HistoryScreen } from './HistoryScreen'
+import { ApprovalsScreen } from './ApprovalsScreen'
+import { AuditScreen } from './AuditScreen'
 import { JobsScreen } from './JobsScreen'
+import { OverviewScreen } from './OverviewScreen'
 import { MemoryScreen } from './MemoryScreen'
 import { ObsidianScreen } from './ObsidianScreen'
 import { PrivacyScreen } from './PrivacyScreen'
@@ -48,15 +54,21 @@ export interface ScreenDef {
   component: ComponentType | null
   /** Not shown as its own entry (an older link that now opens another screen). */
   hidden?: boolean
+  /** The sidebar section it is listed under. */
+  group?: 'Workspace' | 'Governance'
   phase?: number
 }
 
-// Amber shows Jobs, Chat, Files, Settings (General, AI models, Voice) and About. The other
-// screens are hidden from the navigation (hidden: true) but their code is kept.
+// The sidebar lists only screens that work: Workspace (Overview, Command Center, Chat, Files) and
+// Governance (Approvals, Audit and Activity), then About; Settings is at the bottom. Older screens
+// are hidden from the navigation (hidden: true) but their code is kept.
 export const SCREENS: ScreenDef[] = [
-  { id: 'jobs', label: 'Jobs', area: 'main', icon: Briefcase, description: 'Give Amber a job and follow every step.', component: JobsScreen },
-  { id: 'chat', label: 'Chat', area: 'main', icon: SquarePen, description: 'Ask about documents and photos.', component: ChatScreen },
-  { id: 'files', label: 'Files', area: 'main', icon: FolderOpen, description: 'Read and summarise files in folders you choose.', component: FilesScreen },
+  { id: 'jobs', label: 'Command Center', area: 'main', group: 'Workspace', icon: Briefcase, description: 'Tell Amber what needs doing and follow every step.', component: JobsScreen },
+  { id: 'overview', label: 'Overview', area: 'main', group: 'Workspace', icon: LayoutDashboard, description: 'What needs attention, with where each number comes from.', component: OverviewScreen },
+  { id: 'chat', label: 'Chat', area: 'main', group: 'Workspace', icon: SquarePen, description: 'Ask about documents and photos.', component: ChatScreen },
+  { id: 'files', label: 'Files', area: 'main', group: 'Workspace', icon: FolderOpen, description: 'Read and summarise files in folders you choose.', component: FilesScreen },
+  { id: 'approvals', label: 'Approvals', area: 'main', group: 'Governance', icon: ShieldQuestion, description: 'Every action waiting for your decision.', component: ApprovalsScreen },
+  { id: 'audit', label: 'Audit and Activity', area: 'main', group: 'Governance', icon: ScrollText, description: 'Who did what, when, and whether the record is intact.', component: AuditScreen },
   { id: 'about', label: 'About', area: 'main', icon: Info, description: 'Version and checks.', component: AboutScreen },
 
   { id: 'history', label: 'Chats', area: 'main', icon: MessagesSquare, description: 'All your conversations.', component: HistoryScreen, hidden: true },
@@ -78,5 +90,6 @@ export const SCREENS: ScreenDef[] = [
 
 export const screenById = (id: ScreenId): ScreenDef => SCREENS.find((s) => s.id === id) ?? SCREENS[0]
 export const SETTINGS_TABS = SCREENS.filter((s) => s.area === 'settings' && !s.hidden)
-/** The main entries in the sidebar, in order. */
-export const NAV_SCREENS = SCREENS.filter((s) => s.area === 'main' && !s.hidden)
+/** The sidebar sections, in order, and the entries listed without a section (About). */
+export const NAV_GROUPS = (['Workspace', 'Governance'] as const).map((title) => ({ title, screens: SCREENS.filter((s) => s.group === title && !s.hidden) }))
+export const NAV_UNGROUPED = SCREENS.filter((s) => s.area === 'main' && !s.group && !s.hidden)

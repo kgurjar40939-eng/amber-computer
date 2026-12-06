@@ -2,6 +2,8 @@ import { cpSync, existsSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
+import { attachmentProblem } from '../agent/security'
+import { cleanJobOptions } from '../shared/jobs'
 import { secretName } from './ai/cloud'
 import { emit } from './events'
 import { logActivity } from './storage/db'
@@ -73,7 +75,7 @@ export function registerJobHandlers(
     return value.trim()
   }
   const files = (value: unknown): string[] => {
-    if (!Array.isArray(value) || value.length > 5) throw new Error('Attach at most 5 files')
+    if (!Array.isArray(value) || value.length > 20) throw new Error('Attach at most 20 files')
     return value.map((p) => {
       // A full path from the file picker, or a path inside the project (the example job's photo).
       const given = text(p, 'File', 1000)
@@ -85,14 +87,27 @@ export function registerJobHandlers(
 
   handle(channels.jobsList!, () => jobs().listJobs())
   handle(channels.jobsGet!, (id) => jobs().getJob(text(id, 'Job id', 100)))
-  handle(channels.jobsStart!, (goal, attachments) => {
-    const job = jobs().startJob(text(goal, 'Job', 4000), files(attachments ?? []))
-    return { id: job.id, goal: job.goal, status: job.status, created_at: job.createdAt, updated_at: job.updatedAt }
+  handle(channels.jobsStart!, (goal, attachments, options) => {
+    const job = jobs().startJob(text(goal, 'Job', 20_000), files(attachments ?? []), cleanJobOptions(options))
+    return { id: job.id, goal: job.goal, status: job.status, options: job.options, created_at: job.createdAt, updated_at: job.updatedAt }
   })
-  handle(channels.jobsDecide!, (approvalId, approve) => {
+  handle(channels.jobsApprovePlan!, (jobId, note) => jobs().approvePlan(text(jobId, 'Job id', 100), typeof note === 'string' ? note.slice(0, 4000) : ''))
+  handle(channels.jobsApprovals!, () => jobs().pendingApprovals())
+  handle(channels.jobsAudit!, (jobId) => jobs().getAudit(jobId === null || jobId === undefined ? undefined : text(jobId, 'Job id', 100)))
+  handle(channels.jobsOverview!, () => jobs().overview())
+  handle(channels.jobsCheckFile!, (path) => {
+    const given = text(path, 'File', 1000)
+    const full = isAbsolute(given) ? given : join(projectDir(), given)
+    return attachmentProblem(full)
+  })
+  handle(channels.jobsKeysStatus!, async () => {
+    const k = await keys()
+    return { gemini: Boolean(k.gemini), groq: Boolean(k.groq) }
+  })
+  handle(channels.jobsDecide!, (approvalId, approve, note) => {
     if (typeof approvalId !== 'number' || !Number.isInteger(approvalId)) throw new Error('Approval id must be a whole number')
     if (typeof approve !== 'boolean') throw new Error('Approve must be true or false')
-    return jobs().decide(approvalId, approve)
+    return jobs().decide(approvalId, approve, typeof note === 'string' ? note.slice(0, 2000) : '')
   })
   handle(channels.jobsAnswer!, (jobId, answer) => jobs().answer(text(jobId, 'Job id', 100), text(answer, 'Answer', 4000)))
   handle(channels.jobsNextDay!, () => jobs().advanceDay())
