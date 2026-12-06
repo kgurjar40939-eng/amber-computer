@@ -52,6 +52,26 @@ async function waitFor(regex, ms = 300000) {
     await page.waitForTimeout(1500)
   }
 }
+/** Waits like waitFor, but approves any email the job asks for on the way (it may ask one at a time). */
+async function settle(regex, ms = 300000) {
+  const t0 = Date.now()
+  for (;;) {
+    const s = await status()
+    if (regex.test(s)) return s
+    if (/approval/i.test(s)) {
+      const approve = page.getByRole('button', { name: 'Approve', exact: true }).first()
+      if (await approve.isVisible().catch(() => false)) {
+        await approve.scrollIntoViewIfNeeded().catch(() => undefined)
+        await page.waitForTimeout(1200)
+        await approve.click({ timeout: 10000 }).catch(() => undefined)
+        await page.waitForTimeout(1500)
+        continue
+      }
+    }
+    if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${regex}; status ${s}`)
+    await page.waitForTimeout(1500)
+  }
+}
 const scrollTo = async (text) => {
   await page.getByText(text, { exact: false }).first().scrollIntoViewIfNeeded().catch(() => undefined)
   await page.waitForTimeout(700)
@@ -63,9 +83,11 @@ const top = async () => {
 const nextDay = async (text) => {
   await top()
   await caption(text)
+  const before = await status()
   await page.getByRole('button', { name: 'Next day' }).click()
-  await page.waitForTimeout(2500)
-  return waitFor(/Waiting|Done|Question|approval/i)
+  // Give the job time to wake before reading its status again.
+  for (let i = 0; i < 8 && (await status()) === before; i++) await page.waitForTimeout(1000)
+  return settle(/Waiting|Done|Question/i)
 }
 
 // 1. The workspace
@@ -99,7 +121,7 @@ for (let i = 0; i < 6; i++) {
 }
 await nav('Command Center')
 await caption('Approved: the emails go to the outbox once each. Amber now waits for replies instead of chasing again.')
-await waitFor(/Waiting|Done|Question/i)
+await settle(/Waiting|Done|Question/i)
 await page.waitForTimeout(2000)
 
 await nextDay('Next day (day 2): a simulated file-server outage, then two vendor replies. Amber retries once, logs it, and updates the log.')
@@ -123,7 +145,7 @@ await top()
 await page.getByRole('button', { name: 'Check the switchgear submittal' }).click()
 await caption('Job 2: check the vendor submittal (PDF) against the Word specification.')
 await page.getByRole('button', { name: 'Start', exact: true }).click()
-await waitFor(/Done|Question|Failed/i)
+await settle(/Done|Question|Failed/i)
 await caption('spec_check compares clause by clause; code verifies every quote. The vendor email that contradicts its submittal is a conflict for a human, not a finding.')
 await scrollTo('Conflicts and questions')
 await page.waitForTimeout(4000)
@@ -134,7 +156,7 @@ await top()
 await page.getByRole('button', { name: 'Check a delivery note photo' }).click()
 await caption('Job 3: a photo of today\'s delivery note, checked against the purchase order.')
 await page.getByRole('button', { name: 'Start', exact: true }).click()
-await waitFor(/Done|Question|Failed/i)
+await settle(/Done|Question|Failed/i)
 await caption('read_photo reads every line (unreadable lines are never guessed); delivery_check finds CT-02 two short, citing the photo and the PO row.')
 await scrollTo('Final report')
 await page.waitForTimeout(4000)
@@ -145,7 +167,7 @@ await top()
 await page.getByRole('button', { name: 'POs late for the schedule' }).click()
 await caption('Job 4, which Amber was never built for: "Which purchase orders will arrive after the schedule needs them, and what should we do about each?"')
 await page.getByRole('button', { name: 'Start', exact: true }).click()
-await waitFor(/Done|Question|Failed/i)
+await settle(/Done|Question|Failed/i)
 await caption('Same agent, same tools, plus memory from job 1. A PO promise that past deliveries say is unrealistic is flagged as a conflict.')
 await scrollTo('Final report')
 await page.waitForTimeout(4000)

@@ -77,7 +77,7 @@ https://github.com/kgurjar40939-eng/amber-computer
 https://github.com/kgurjar40939-eng/amber-computer/releases/tag/v0.1.0
 ```
 
-**Image gallery**: upload the PNG files from the `demo-output/final` folder (3:2, under 5 MB each).
+**Image gallery**: upload the 11 PNG files from the `docs/screenshots` folder (3:2, under 400 KB each).
 
 **Video demo link**: your own recording on YouTube (Visibility: **Public** or **Unlisted**); paste the YouTube link here.
 
