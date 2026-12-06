@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, Pause, Pin, Play, Settings } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, Pause, Pin, Play, Settings, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Conversation } from '@shared/types'
 import { NAV_GROUPS, NAV_UNGROUPED, screenById } from '../screens'
@@ -62,6 +62,14 @@ export function Sidebar() {
 
   const inSettings = screenById(screen).area === 'settings'
 
+  /** Deletes a chat from Recents after asking; an open chat is replaced by a new one. */
+  const removeChat = async (c: Conversation): Promise<void> => {
+    if (!window.confirm(`Delete the chat "${c.title}"? This cannot be undone.`)) return
+    await window.amber.chat.remove(c.id)
+    if (useStore.getState().conversationId === c.id) newConversation(null)
+    useStore.setState((s) => ({ historyVersion: s.historyVersion + 1 }))
+  }
+
   const togglePause = async (): Promise<void> => {
     if (!status) return
     useStore.setState({ status: await window.amber.status.setPaused(!status.paused) })
@@ -117,16 +125,20 @@ export function Sidebar() {
             <p className="sidebar-empty">Your conversations will appear here.</p>
           ) : (
             recents.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={`recent${screen === 'chat' && c.id === conversationId ? ' active' : ''}`}
-                onClick={() => void openConversation(c.id)}
-                title={c.title}
-              >
-                <span className="recent-title">{c.title}</span>
-                {c.pinnedAt !== null && <Pin className="pin-mark" aria-label="Pinned" />}
-              </button>
+              <div key={c.id} className="recent-row">
+                <button
+                  type="button"
+                  className={`recent${screen === 'chat' && c.id === conversationId ? ' active' : ''}`}
+                  onClick={() => void openConversation(c.id)}
+                  title={c.title}
+                >
+                  <span className="recent-title">{c.title}</span>
+                  {c.pinnedAt !== null && <Pin className="pin-mark" aria-label="Pinned" />}
+                </button>
+                <button type="button" className="btn ghost icon recent-del" onClick={() => void removeChat(c)} title="Delete this chat" aria-label={`Delete chat: ${c.title}`}>
+                  <Trash2 aria-hidden />
+                </button>
+              </div>
             ))
           )}
         </div>

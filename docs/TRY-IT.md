@@ -59,6 +59,7 @@ You can also type your own question about the project, for example *"Which vendo
 - **Export** a job (top of the job): **Export report** saves a Markdown report with every finding, source and step; **JSON** saves everything.
 - **Delete** a job: the bin icon in the job list, or **Delete** at the top of the job.
 - **Search** jobs: the box under New job.
+- **Chat**: ask a quick question in plain chat (no job). Delete a chat with the bin icon next to it in **Recents**, or open **Chats** to search, rename, export, delete one or delete all.
 - **Overview**: counts of late submittals, late deliveries and waiting approvals, each with its source.
 - **Audit and Activity**: every action and decision, with a tamper check.
 - **Reset sample data** (bottom left of Command Center): deletes every job and puts the project back to day 1, so you can run the demo again.

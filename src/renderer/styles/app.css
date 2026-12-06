@@ -2550,3 +2550,28 @@ body.print-window #root {
 .danger-text {
   color: var(--danger);
 }
+
+/* Recents: a delete button appears on hover. */
+.recent-row {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.recent-row .recent {
+  flex: 1;
+  min-width: 0;
+}
+.recent-del {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+}
+.recent-del svg {
+  width: 14px;
+  height: 14px;
+}
+.recent-row:hover .recent-del,
+.recent-del:focus-visible {
+  opacity: 1;
+}

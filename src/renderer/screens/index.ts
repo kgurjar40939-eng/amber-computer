@@ -71,7 +71,7 @@ export const SCREENS: ScreenDef[] = [
   { id: 'audit', label: 'Audit and Activity', area: 'main', group: 'Governance', icon: ScrollText, description: 'Who did what, when, and whether the record is intact.', component: AuditScreen },
   { id: 'about', label: 'About', area: 'main', icon: Info, description: 'Version and checks.', component: AboutScreen },
 
-  { id: 'history', label: 'Chats', area: 'main', icon: MessagesSquare, description: 'All your conversations.', component: HistoryScreen, hidden: true },
+  { id: 'history', label: 'Chats', area: 'main', group: 'Workspace', icon: MessagesSquare, description: 'All your conversations: search, rename, export or delete them.', component: HistoryScreen },
   { id: 'projects', label: 'Projects', area: 'main', icon: FolderKanban, description: 'Chats that share instructions and documents.', component: ProjectsScreen, hidden: true },
   { id: 'obsidian', label: 'Notes', area: 'feature', icon: BookOpen, description: 'Answers from your Obsidian notes.', component: ObsidianScreen, hidden: true },
   { id: 'memory', label: 'Memory', area: 'feature', icon: Brain, description: 'What Amber remembers about you.', component: MemoryScreen, hidden: true },

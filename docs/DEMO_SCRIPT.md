@@ -1,25 +1,24 @@
 # Amber Computer: 5-minute demo video plan
 
-Record the desktop app (`npm run dev`) at 1440×900 or larger. Before recording:
+Record the installed app (or `npm run dev`) full screen, 1440×900 or larger.
 
-```powershell
-npm run reset-sample
-```
+**Before recording:** open **Command Center** and click **Reset sample data** (bottom left), then confirm. Every job is deleted and the sample project goes back to day 1. Make sure a Gemini or Groq key is saved in **Settings › AI models**.
 
-`reset-sample` puts the sample project back to day 1 and deletes `./amber-jobs.db`. The desktop app keeps its own jobs in `%APPDATA%\Amber Computer\amber-jobs.db`. For a clean start, close the app and delete that file (and its `-wal`/`-shm` files) too. Have the MCP Inspector command from the README ready in a terminal.
-
-Free-tier note: Gemini allows 15 requests a minute, so Amber paces itself. A step can pause for up to a minute. Cut those pauses in editing, or speak over them.
+Free-tier note: Gemini allows 15 requests a minute, so Amber paces itself on long jobs and a step can pause for up to a minute. Cut those pauses in editing, or speak over them.
 
 | Time | What you show | What you say |
 |---|---|---|
-| 0:00–0:20 | The Jobs screen. Point at the date (Day 1 · 2026-12-01) and the Specialists and Project memory panels | "Amber Computer is a general-purpose agent for a construction project engineer. You hand it a job in plain English, like you would to a colleague." |
-| 0:20–1:20 | Click **Chase late submittals**, then **Start**. Show the plan appearing (each step names its tool or specialist), the live action log, the `schedule_risk` specialist row, and the four **approval cards** with the exact emails. Approve them | "It plans first, reads the submittal log, links records that name items differently, and calls the schedule-risk specialist. Sending email can't be undone, so it stops and shows me exactly what it will send. Each email can go out once only." |
-| 1:20–2:00 | Press **Next day**. Point at the note: a simulated outage plus two vendor replies. In the log, show the `retry` row, then the `update_submittal_log` rows. Press **Next day** again (day 3): Halden replies late and the generator delivery slips to 24 Feb | "Day 2: the file server times out once. Amber retries and carries on, then updates the log from the replies. Day 3: a vendor replies late and moves a delivery date." |
-| 2:00–2:40 | While job 1 is working on day 3, **close the app** (Quit from the tray). Reopen with `npm run dev`. Show the job carrying on, and the outbox still holding exactly 4 emails | "I close the app in the middle of the job. On restart it continues from its saved state: no step is repeated and no vendor gets a second email." |
-| 2:40–3:00 | Press **Next day** twice (days 4 and 5). Show the refused log update (UPS email claims an attachment that isn't there) and the final report: CH-01 and GEN-01 at risk, with what to do | "Here it showed judgment: Orion said the submittal was attached, but there was no file, so Amber refused to mark it received and asked me instead." |
-| 3:00–3:40 | Click **Check a delivery note photo**, then **Start** (the photo is attached). Show the photo file in Explorer for two seconds, then the `read_photo` and `delivery_check` rows and the finding: CT-02 short by 2 | "It reads a site photo, compares every line with the PO, and the finding cites both the photo and the PO row." |
-| 3:40–4:15 | Type the never-built-for job: *"Which purchase orders will arrive after the schedule needs them, and what should we do about each?"* Start it. Show **Memory: used** (reply times learned by job 1), the four late POs with actions, and the TX-01 **conflict**: the PO promise vs lead-time history | "Nobody built a workflow for this. Same agent, same tools. It uses what job 1 learned, and when the vendor's promise and the delivery history disagree, it doesn't pick one: it hands the conflict to me." |
-| 4:15–4:40 | Open the final report: **Show raw JSON**, scroll through findings with `sources` {file, location, quote} and `confidence`, `needs_human`, `usage` (model, calls, tokens, seconds). Click **Copy JSON** | "Every answer is JSON, with the file, location and exact quote. Code checks each quote really is in that file. A made-up quote gets removed and handed to a human." |
-| 4:40–5:00 | Terminal: run the Inspector command from the README (`tools/list`, then `get_memory`) and show the JSON answer | "And it's an MCP server, so Kaya's Amber can hand it jobs directly. Thank you." |
+| 0:00–0:20 | Command Center: the job list on the left, the eight example cards, the message box. Point at the date (Day 1 · 2026-12-01) | "Amber Computer is a general-purpose agent for a construction project engineer. You hand it a job in plain English, like a chat, and it plans, works through the project's records, asks before anything it can't undo, and shows the source of every answer." |
+| 0:20–1:20 | Click **Chase late submittals**, then **Start**. Show the plan appearing (each step names its tool or specialist) and the "Working · step N" line. When it stops, show the four email approval cards | "It found four submittals more than a week late, checked the schedule risk with a specialist, and wrote one email per vendor. Sending email can't be undone, so it stops and asks me." |
+| 1:20–1:40 | Open **Approvals** (the count is in the menu). Show an email exactly as it will be sent. Approve all four | "Every email or order waits here: approve, reject, or ask for changes. Each one can only ever run once." |
+| 1:40–2:30 | Back in Command Center, press **Next day** (bottom left) four times, pausing on each note: day 2 a server outage and two replies; day 3 a late reply, a slipped delivery and a vendor contradicting itself; day 4 an "attached" file that never arrived; day 5 the last reply | "Vendors reply over several days. Amber retries the outage once, updates the log, refuses to mark the missing attachment as received, and flags the contradiction for a human." |
+| 2:30–3:00 | The final report: findings with exact quotes and locations, confidence, items at risk with what to do, questions for a human. Click **Action log** to open it | "Every finding cites the file, the location and the exact quote, and code checks the quote. The action log shows every model call, tool, specialist, approval and retry." |
+| 3:00–3:30 | Click **New job**, then **Check a delivery note photo**, **Start**. Show the result: CT-02 is 2 short, citing the photo line and the PO row | "Here it reads a site photo line by line and compares it with the purchase order." |
+| 3:30–4:05 | **New job**, then **POs late for the schedule**, **Start**. Show **Memory** (reply times learned in job 1) and the transformer conflict | "This job Amber was never built for: same agent, same tools, plus what it remembered from the first job. A PO promise that past deliveries call unrealistic becomes a conflict." |
+| 4:05–4:30 | At the top of a job click **Export report** and open the saved Markdown file. Then **Delete** a job, and hover a chat in Recents to show its bin icon | "Any job can be exported as a report or JSON, and jobs and chats can be deleted." |
+| 4:30–4:50 | Open **Audit and Activity**: the tamper check and the events. Then **Overview** | "Everything is in a tamper-evident audit log, and the Overview shows where every number comes from." |
+| 4:50–5:00 | (Optional) the README's MCP section | "And it runs as an MCP server, so Kaya's Amber can hand it jobs directly. Thank you." |
+
+Optional extra: start job 1, close Amber while it is working, open it again and show that it carries on without sending any email twice.
 
 Backup: if the free quota runs out during recording, show the saved real run (`docs/demo-check-output.txt`) and the numbers in `docs/demo-check-results.json`.

@@ -64,7 +64,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   <tr><td>Overview</td><td>See active jobs, approvals waiting, overdue submittals and late deliveries; every number shows its source</td></tr>
   <tr><td>Approvals</td><td>Approve, reject or request changes to emails and orders before anything is sent</td></tr>
   <tr><td>Audit and Activity</td><td>Search everything that happened; the record is checked for tampering</td></tr>
-  <tr><td>Chat, Files</td><td>Ask about your own documents and photos; read and summarise files</td></tr>
+  <tr><td>Chat, Chats</td><td>Ask quick questions or about your own documents and photos. Chats lists every conversation: search, rename, export or delete (also the bin icon next to a chat in Recents)</td></tr>
+  <tr><td>Files</td><td>Read and summarise files</td></tr>
   <tr><td>Settings</td><td>AI keys and models, voice dictation (download the voice engine under Voice), light or dark theme</td></tr>
 </table>
 
@@ -78,7 +79,7 @@ cd amber-computer
 npm install
 copy .env.example .env      (then put your two keys in .env with Notepad)
 npm run dev                 (the desktop app)
-npm test                    (151 tests, no network)
+npm test                    (153 tests, no network)
 npm run demo:check          (four real jobs end to end)
 npm run reset-sample        (sample project back to day 1)</pre>
 

@@ -26,7 +26,8 @@ It's built for a **project engineer or project manager**: the person who chases 
 | **Overview** | Active jobs, approvals waiting, overdue submittals and late deliveries. Each number is computed from the records and shows its source and the items behind it. A getting-started checklist ticks itself from real state |
 | **Approvals** | Every email or order Amber has prepared, across jobs, exactly as it would be sent: **Approve**, **Reject**, or **Request changes** (the agent gets your note and may propose a corrected version once) |
 | **Audit and Activity** | Every governance event, searchable, with a tamper check over the whole record |
-| **Chat, Files, Settings, About** | Ask about your own documents and photos; read files; AI keys and models, voice dictation, light or dark theme |
+| **Chat** and **Chats** | Ask quick questions or about your own documents and photos (it uses the same Gemini or Groq key as Command Center). **Chats** lists every conversation: search, pin, rename, export, delete one or delete all. A bin icon also appears when you hover a chat in **Recents** |
+| **Files, Settings, About** | Read and summarise files; AI keys and models, voice dictation, light or dark theme; version and checks |
 
 ### Screenshots
 
@@ -189,7 +190,7 @@ notepad .env
 | `npm run dist` | Builds the Windows installer in `dist/` |
 | `npm run make-guide` | Writes the setup guide PDF in `docs/` |
 | `node scripts/record-demo.mjs <folder>` | Records a captioned demo video and 3:2 screenshots of the app with the real model |
-| `npm test` / `npm run typecheck` | 151 unit tests (fake model, no network) and the TypeScript check |
+| `npm test` / `npm run typecheck` | 153 unit tests (fake model, no network) and the TypeScript check |
 
 **MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
 

@@ -5,7 +5,7 @@ Audit date: 6 December 2026. Baseline: typecheck clean, **143 of 143 unit tests 
 ## Architecture map
 
 ```
-src/renderer/   React window (6.7k lines). Jobs screen is home; Chat, Files, Settings, About visible.
+src/renderer/   React window (6.7k lines). Jobs screen is home; Chat, Chats, Files, Settings, About visible.
      │ window.amber (preload, 137 IPC channels, each handler validates its arguments)
 src/main/       Electron main process (7.7k lines): app shell, chat, settings, encrypted keys (DPAPI),
      │          app database (amber.db, 14 migrations), files, voice, jobs bridge (jobs.ts)

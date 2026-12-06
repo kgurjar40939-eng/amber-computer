@@ -167,6 +167,7 @@ export function HistoryScreen() {
     if (!window.confirm(`Delete “${c.title}”? This cannot be undone.`)) return
     await window.amber.chat.remove(c.id)
     if (useStore.getState().conversationId === c.id) useStore.getState().newConversation()
+    useStore.setState((s) => ({ historyVersion: s.historyVersion + 1 }))
     await load()
   }
 
@@ -203,6 +204,7 @@ export function HistoryScreen() {
     if (!window.confirm('Delete every conversation? This cannot be undone.')) return
     await window.amber.chat.removeAll()
     useStore.getState().newConversation()
+    useStore.setState((st) => ({ historyVersion: st.historyVersion + 1 }))
     await load()
   }
 

@@ -8,6 +8,23 @@ import { CLOUD, cloudProvider } from './cloud'
 import { costAllowed, costClass, pickedModelRefusal } from './costPolicy'
 import { ollamaExecutable, ollamaProvider, ollamaVersion } from './ollama'
 import { flagFromError, readProviderState } from './providerState'
+import { DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL } from './toolChat'
+
+/**
+ * Amber: when no online service is set up in Settings, Chat uses a saved Gemini or Groq key (the
+ * same keys and models Command Center uses; both have free tiers) instead of the local model.
+ */
+async function savedKeyRoute(): Promise<RoutePlan | null> {
+  const candidates: [CloudProviderId, string][] = [
+    ['gemini', DEFAULT_MODEL],
+    ['groq', DEFAULT_FALLBACK_MODEL],
+  ]
+  for (const [id, model] of candidates) {
+    if (readProviderState(id).flag !== 'ok') continue
+    if (await hasSecret(`provider:${id}`)) return { provider: id, model, cost: 'free-confirmed', reason: null, blocked: false }
+  }
+  return null
+}
 import { ProviderError, type ChatResult, type ChatTurn, type OnToken } from './types'
 
 let paused = false
@@ -58,6 +75,11 @@ export async function planRoute(): Promise<RoutePlan> {
     else if (!(await hasSecret(`provider:${id}`))) reason = `there is no API key for ${name}`
     else if (!costAllowed(cost, s.ai.zeroCost)) reason = `${name} ${p.model} ${cost === 'paid' ? 'could charge you' : 'is not confirmed as free'}, and Free AI only is on`
     else if (state.flag !== 'ok') reason = state.detail ?? `${name} is unavailable`
+  }
+
+  if (reason || !id) {
+    const saved = await savedKeyRoute()
+    if (saved) return saved
   }
 
   if (s.ai.mode === 'cloud') {
