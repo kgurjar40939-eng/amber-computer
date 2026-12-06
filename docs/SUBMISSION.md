@@ -47,7 +47,7 @@ Amber Computer is a general-purpose agent for construction projects. You type (o
 - **Handles jobs it was never built for**: "Which purchase orders will arrive after the schedule needs them?" uses the same agent and tools, plus memory from earlier jobs.
 
 ## How we built it
-TypeScript throughout. The agent core is plain Node (no Electron), shared by the Electron + React desktop app, the MCP server (official TypeScript SDK, stdio) and the tests. It keeps its own SQLite database (`node:sqlite`): jobs, actions, approvals, project memory and an audit log, with every step saved in one transaction so it resumes after a restart. Models: Google Gemini (`gemini-3.5-flash-lite`, tool calling and image input) with Groq (`openai/gpt-oss-120b`) as fallback, paced under the free tier. Documents are read with our own reader (Word, PDF via pdf.js, Excel, CSV) with real page, section and row locations. All sample data is fictional and made by us. 151 automated tests use a scripted fake model; `npm run demo:check` runs four real jobs end to end (54 model calls, about 4.5 minutes, Rs 0 on the free tier, about $0.18 on a paid key).
+TypeScript throughout. The agent core is plain Node (no Electron), shared by the Electron + React desktop app, the MCP server (official TypeScript SDK, stdio) and the tests. It keeps its own SQLite database (`node:sqlite`): jobs, actions, approvals, project memory and an audit log, with every step saved in one transaction so it resumes after a restart. Models: Google Gemini (`gemini-3.5-flash-lite`, tool calling and image input) with Groq (`openai/gpt-oss-120b`) as fallback, paced under the free tier. Documents are read with our own reader (Word, PDF via pdf.js, Excel, CSV) with real page, section and row locations. All sample data is fictional and made by us; it ships as an Excel workbook with an answer key of 21 planted problems (`docs/DATASET.md`), so every answer can be checked. 151 automated tests use a scripted fake model; `npm run demo:check` runs four real jobs end to end (54 model calls, about 4.5 minutes, Rs 0 on the free tier, about $0.18 on a paid key).
 
 ## Challenges we ran into
 - **Free-tier limits**: we measured Gemini's 15 requests a minute and Groq's 8,000 tokens a minute, then paced calls and shortened older context instead of failing.
@@ -76,6 +76,7 @@ typescript, node.js, electron, react, sqlite, gemini, groq, model-context-protoc
 ```
 https://github.com/kgurjar40939-eng/amber-computer
 https://github.com/kgurjar40939-eng/amber-computer/releases/tag/v0.1.0
+https://github.com/kgurjar40939-eng/amber-computer/blob/main/docs/DATASET.md
 ```
 
 **Image gallery**: upload the 12 PNG files from the `docs/screenshots` folder (3:2, under 400 KB each).
@@ -105,7 +106,7 @@ https://github.com/kgurjar40939-eng/amber-computer
 **Team affiliations**
 
 ```
-Kartik Gurjar: Prestige Institute of Management and Research, Gwalior. Shlok Malik: [Shlok's college]
+Kartik Gurjar: Prestige Institute of Management and Research, Gwalior. Shlok Malik: Prestige Institute of Management and Research, Gwalior.
 ```
 
 ## Step 5: Submit

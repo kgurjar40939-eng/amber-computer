@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { app, dialog, type BrowserWindow } from 'electron'
+import { app, dialog, shell, type BrowserWindow } from 'electron'
 import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
 import { attachmentProblem } from '../agent/security'
 import { cleanJobOptions } from '../shared/jobs'
@@ -168,6 +168,10 @@ export function registerJobHandlers(
     if (answer.response !== 0) return false
     await resetSampleProject()
     return true
+  })
+  handle(channels.jobsOpenProject!, async () => {
+    const error = await shell.openPath(projectDir())
+    if (error) throw new Error(`Could not open the sample data folder: ${error}`)
   })
   handle(channels.jobsPickFile!, async () => {
     const window = getWindow()

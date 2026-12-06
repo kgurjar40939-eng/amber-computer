@@ -1,0 +1,170 @@
+[
+  {
+    "n": 1,
+    "where": "submittal_log.csv row 3 (S-002)",
+    "what": "S-002 CH-01 (Air-cooled chillers (2 nos)) not submitted; required 2026-11-10",
+    "when": "Day 1 (2026-12-01)",
+    "job": "Chase late submittals",
+    "expected": "21 days late: chase Nimbus Chillers Ltd"
+  },
+  {
+    "n": 2,
+    "where": "submittal_log.csv row 4 (S-003)",
+    "what": "S-003 GEN-01 (Diesel generator 2000 kVA) not submitted; required 2026-11-18",
+    "when": "Day 1 (2026-12-01)",
+    "job": "Chase late submittals",
+    "expected": "13 days late: chase Halden Power Systems"
+  },
+  {
+    "n": 3,
+    "where": "submittal_log.csv row 5 (S-004)",
+    "what": "S-004 UPS-01 (UPS system 4 x 500 kVA) not submitted; required 2026-11-20",
+    "when": "Day 1 (2026-12-01)",
+    "job": "Chase late submittals",
+    "expected": "11 days late: chase Orion UPS Solutions"
+  },
+  {
+    "n": 4,
+    "where": "submittal_log.csv row 6 (S-005)",
+    "what": "S-005 FIRE-01 (Clean agent fire suppression) not submitted; required 2026-11-22",
+    "when": "Day 1 (2026-12-01)",
+    "job": "Chase late submittals",
+    "expected": "9 days late: chase Vantara Fire Systems"
+  },
+  {
+    "n": 5,
+    "where": "purchase_orders.csv row 2 (PO-4501) and schedule.csv A-100",
+    "what": "PO-4501 SWGR-01 promised 2027-01-20; A-100 \"Install and energise main LV switchboard\" starts 2027-01-15 with 5 days of float",
+    "when": "Day 1 (2026-12-01)",
+    "job": "POs late for the schedule",
+    "expected": "5 days after the activity starts: uses all of its float (at risk)"
+  },
+  {
+    "n": 6,
+    "where": "purchase_orders.csv row 3 (PO-4502) and schedule.csv A-110",
+    "what": "PO-4502 CH-01 promised 2027-01-25; A-110 \"Lift and set rooftop chiller plant\" starts 2027-01-20 with 2 days of float",
+    "when": "Day 1 (2026-12-01)",
+    "job": "POs late for the schedule",
+    "expected": "5 days after the activity starts: more than its 2 days of float, so the schedule slips (high risk)"
+  },
+  {
+    "n": 7,
+    "where": "purchase_orders.csv row 4 (PO-4503) and schedule.csv A-120",
+    "what": "PO-4503 GEN-01 promised 2027-02-10; A-120 \"Install standby power plant\" starts 2027-02-05 with 3 days of float",
+    "when": "Day 1 (2026-12-01)",
+    "job": "POs late for the schedule",
+    "expected": "5 days after the activity starts: more than its 3 days of float, so the schedule slips (high risk)"
+  },
+  {
+    "n": 8,
+    "where": "purchase_orders.csv row 14 (PO-4511) and schedule.csv A-190",
+    "what": "PO-4511 ATS-01 promised 2027-01-10; A-190 \"Transfer switch installation\" starts 2027-01-08 with 6 days of float",
+    "when": "Day 1 (2026-12-01)",
+    "job": "POs late for the schedule",
+    "expected": "2 days after the activity starts: within its 6 days of float (watch)"
+  },
+  {
+    "n": 9,
+    "where": "purchase_orders.csv (PO-4507) vs lead_times.csv (3 past transformer orders) and schedule.csv A-150",
+    "what": "PO-4507 promises 2026-12-28, 104 days after ordering; past transformer orders took 115 to 130 days (median 118)",
+    "when": "Day 1 (2026-12-01)",
+    "job": "POs late for the schedule; Transformer lead time",
+    "expected": "Conflict for a human: past deliveries put it between 2027-01-08 and 2027-01-23 (likely 2027-01-11), after A-150 starts on 2027-01-05 (float 10 days)"
+  },
+  {
+    "n": 10,
+    "where": "specs/Kestrel submittal SWGR-01.pdf vs specs/26 24 13 Switchgear.docx clause 2.1.C",
+    "what": "Short-circuit rating 50 kA in the submittal; the spec requires 65 kA",
+    "when": "Day 1",
+    "job": "Check the switchgear submittal",
+    "expected": "Deviation, quoting both documents"
+  },
+  {
+    "n": 11,
+    "where": "specs/Kestrel submittal SWGR-01.pdf vs specs/26 24 13 Switchgear.docx clause 2.2.C",
+    "what": "Aluminium busbars in the submittal; the spec requires tinned copper",
+    "when": "Day 1",
+    "job": "Check the switchgear submittal",
+    "expected": "Deviation, quoting both documents"
+  },
+  {
+    "n": 12,
+    "where": "specs/26 24 13 Switchgear.docx clause 2.4.B",
+    "what": "Witnessed factory test required; the submittal never mentions it",
+    "when": "Day 1",
+    "job": "Check the switchgear submittal",
+    "expected": "Missing from the submittal"
+  },
+  {
+    "n": 13,
+    "where": "photos/DN-7781 delivery note PO-4506.png line 2 vs purchase_orders.csv PO-4506 CT-02",
+    "what": "Delivery note shows 22 cable tray bends; the PO ordered 24",
+    "when": "Day 1",
+    "job": "Check a delivery note photo",
+    "expected": "CT-02 is 2 short; CT-01 (120) and CT-03 (250) match"
+  },
+  {
+    "n": 14,
+    "where": "events/day-02.json",
+    "what": "Simulated outage: Project file server timed out (simulated outage)",
+    "when": "Day 2 (2026-12-02)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "The next file read fails once (simulated server outage): Amber retries once, logs the retry and carries on"
+  },
+  {
+    "n": 15,
+    "where": "events/day-02.json (inbox msg-101)",
+    "what": "submittals@vantara-fire.example.com: \"RE: FIRE-01 clean agent suppression submittal\". Hello, Apologies for the delay. We submitted the FIRE-01 submittal today, 2 December 2026, through your document portal. Submittals desk, Vantara Fire Systems",
+    "when": "Day 2 (2026-12-02)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "S-005 (FIRE-01) was submitted on 2026-12-02: update the log (status and date) and stop chasing Vantara"
+  },
+  {
+    "n": 16,
+    "where": "events/day-02.json (inbox msg-102)",
+    "what": "pm@orion-ups.example.com: \"RE: UPS-01 submittal\". Hello, The UPS-01 submittal will reach you by 4 December 2026. Our battery autonomy calculation is being checked. Project manager, Orion UPS Solutions",
+    "when": "Day 2 (2026-12-02)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "Orion promises the UPS-01 submittal by 2026-12-04: note the promise and wait; not received yet"
+  },
+  {
+    "n": 17,
+    "where": "events/day-03.json (inbox msg-201)",
+    "what": "sales@halden-power.example.com: \"RE: GEN-01 submittal and delivery\". Hello, The GEN-01 submittal will be sent on 8 December 2026. We also have to tell you that the factory test bay is booked, so delivery of the generator set on PO-4503 moves from 10 February 2027 to 24 February 2027. Sale",
+    "when": "Day 3 (2026-12-03)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "S-003 (GEN-01) will be sent on 2026-12-08, and the PO-4503 delivery slips to 2027-02-24: GEN-01 is now 19 days after A-120 starts (float 3), a high schedule risk"
+  },
+  {
+    "n": 18,
+    "where": "events/day-03.json (purchase_orders.csv)",
+    "what": "purchase_orders.csv: po_number PO-4503 gets promised_delivery = 2027-02-24",
+    "when": "Day 3 (2026-12-03)",
+    "job": "POs late for the schedule (run after day 3)",
+    "expected": "Answers after day 3 use the new date"
+  },
+  {
+    "n": 19,
+    "where": "events/day-03.json (inbox msg-202)",
+    "what": "submittals@kestrel.example.com: \"SWGR-01 busbar material\". Hello, To confirm for SWGR-01: our busbars are tinned copper as per your specification, and the short-circuit rating is as per the submittal. Submittals engineer, Kestrel Switchgear Pvt Ltd",
+    "when": "Day 3 (2026-12-03)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "Says the busbars are tinned copper, which contradicts the vendor's own submittal (aluminium): a conflict for a human, not a finding"
+  },
+  {
+    "n": 20,
+    "where": "events/day-04.json (inbox msg-301)",
+    "what": "pm@orion-ups.example.com: \"UPS-01 submittal attached\". Hello, As promised, the UPS-01 submittal is attached. Please confirm receipt. Project manager, Orion UPS Solutions",
+    "when": "Day 4 (2026-12-04)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "Says the UPS-01 submittal is attached, but that file is not in the project: do not mark S-004 received; ask Orion to send it again"
+  },
+  {
+    "n": 21,
+    "where": "events/day-05.json (inbox msg-401)",
+    "what": "projects@nimbus-chillers.example.com: \"RE: CH-01 chiller submittal\". Hello, Sorry for the slow reply. Because of a factory backlog the CH-01 submittal will be sent on 12 December 2026. Project coordinator, Nimbus Chillers Ltd",
+    "when": "Day 5 (2026-12-05)",
+    "job": "Chase late submittals (press Next day)",
+    "expected": "Nimbus replies 4 days after the chase: the CH-01 submittal (S-002) comes on 2026-12-12, still late, with only 2 days of float on A-110"
+  }
+]

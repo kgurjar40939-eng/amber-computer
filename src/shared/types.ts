@@ -637,6 +637,8 @@ export interface AmberApi {
     exportJob(jobId: string, format: 'md' | 'json'): Promise<string | null>
     /** Asks for confirmation, deletes every job and puts the sample project back to day 1. False if cancelled. */
     resetSample(): Promise<boolean>
+    /** Opens the sample project's folder (the test dataset) in File Explorer. */
+    openProject(): Promise<void>
   }
   app: {
     info(): Promise<AppInfo>
@@ -981,6 +983,7 @@ export const IPC = {
   jobsDelete: 'jobs:delete',
   jobsExport: 'jobs:export',
   jobsResetSample: 'jobs:resetSample',
+  jobsOpenProject: 'jobs:openProject',
   event: 'amber:event',
 } as const
 

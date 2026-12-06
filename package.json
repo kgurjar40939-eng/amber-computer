@@ -19,6 +19,7 @@
     "dist:test": "electron-vite build && node scripts/licences.mjs && electron-builder --config electron-builder.config.cjs --win --dir",
     "make-sample": "electron scripts/make-sample.mjs",
     "reset-sample": "node scripts/reset-sample.mjs",
+    "make-dataset": "node scripts/make-dataset.mjs",
     "mcp": "tsx src/mcp/server.ts",
     "demo:check": "tsx scripts/demo-check.mts",
     "make-guide": "electron scripts/make-guide.mjs"

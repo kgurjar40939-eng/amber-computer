@@ -2,6 +2,8 @@
 
 Amber comes with a complete test project, so you can try every feature without any data of your own. This page explains what is in it, what you can ask, and what you should see.
 
+The whole dataset is also in one Excel workbook with an **answer key** of every planted problem: see [DATASET.md](DATASET.md).
+
 **Before you start:** add a free Gemini or Groq key in **Settings › AI models** (see the [setup guide](Amber-Computer-Setup-Guide.pdf)). Everything else is ready.
 
 ## The test project: "Project Alpha"

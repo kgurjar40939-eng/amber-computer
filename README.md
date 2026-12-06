@@ -13,8 +13,9 @@ Every answer comes back as JSON, with the file, location and exact quote it came
 It's built for a **project engineer or project manager**: the person who chases vendors, checks submittals against the spec, receives deliveries and keeps the schedule honest.
 
 - **Hackathon:** Kaya AI, Track 01, Amber General Intelligence ("Amber Computer"), challenges 1.1, 1.2 and 1.3, **Students** division
-- **Team:** Kartik Gurjar (Prestige Institute of Management and Research, Gwalior) and Shlok Malik (assistant developer)
+- **Team:** Kartik Gurjar and Shlok Malik (assistant developer), both at Prestige Institute of Management and Research, Gwalior
 - **Download:** the Windows installer and the setup guide are on the [Releases page](../../releases) (`Amber-Computer-Setup-0.1.0.exe`, `Amber-Computer-Setup-Guide.pdf`)
+- **Test dataset:** [docs/DATASET.md](docs/DATASET.md): the simulated project data as one Excel workbook, plus an **answer key** of 21 planted problems so every answer can be checked
 - **Try it with the sample data:** [docs/TRY-IT.md](docs/TRY-IT.md): what is in the test project, eight example jobs, and what each one should show
 - **Demo video plan:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · **Devpost text:** [docs/SUBMISSION.md](docs/SUBMISSION.md) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
 

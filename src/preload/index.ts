@@ -26,6 +26,7 @@ const api: AmberApi = {
     remove: (jobId) => invoke(IPC.jobsDelete, jobId),
     exportJob: (jobId, format) => invoke(IPC.jobsExport, jobId, format),
     resetSample: () => invoke(IPC.jobsResetSample),
+    openProject: () => invoke(IPC.jobsOpenProject),
   },
   app: {
     info: () => invoke(IPC.appInfo),

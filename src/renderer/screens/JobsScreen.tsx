@@ -1,4 +1,4 @@
-import { CalendarClock, Download, FileJson, ListChecks, Mic, Paperclip, Play, RotateCcw, Search, SlidersHorizontal, SquarePen, Trash2, X } from 'lucide-react'
+import { CalendarClock, Database, Download, FileJson, ListChecks, Mic, Paperclip, Play, RotateCcw, Search, SlidersHorizontal, SquarePen, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { DEFAULT_JOB_OPTIONS, type JobOptions, type JobSummary, type JobView } from '@shared/jobs'
 import { JobDetail, STATUS_LABEL, statusClass } from '../components/JobDetail'
@@ -306,9 +306,14 @@ export function JobsScreen() {
               Next day
             </button>
           </div>
-          <button type="button" className="btn ghost small-btn" onClick={() => void resetSample()} title="Delete every job and put the sample project back to day 1">
-            <RotateCcw aria-hidden /> Reset sample data
-          </button>
+          <div className="row">
+            <button type="button" className="btn ghost small-btn" onClick={() => void window.amber.jobs.openProject().catch((e) => setError(errorText(e)))} title="Open the test dataset (CSV tables, specs, photo, emails) in File Explorer">
+              <Database aria-hidden /> Sample data
+            </button>
+            <button type="button" className="btn ghost small-btn" onClick={() => void resetSample()} title="Delete every job and put the sample project back to day 1">
+              <RotateCcw aria-hidden /> Reset sample data
+            </button>
+          </div>
         </div>
       </aside>
 
