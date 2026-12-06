@@ -30,8 +30,9 @@ const caption = async (text) =>
     el.textContent = t
     el.style.display = t ? 'block' : 'none'
   }, text)
+/** Sidebar entries; a label may carry a count, e.g. "Approvals (4)", so it matches by its start. */
 const nav = async (label) => {
-  await page.getByRole('button', { name: label, exact: true }).first().click()
+  await page.locator('.sidebar').getByRole('button', { name: new RegExp(`^${label}`) }).first().click()
   await page.waitForTimeout(900)
 }
 const status = async () => (await page.locator('.job-item.active .tag').first().innerText().catch(() => '?')).trim()
