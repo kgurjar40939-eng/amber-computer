@@ -35,6 +35,8 @@ module.exports = {
     { from: 'sample-project', to: 'sample-project', filter: ['**/*', '!.amber-state.json'] },
     // A recorded real run for "Load demo data" (npm run make-demo-snapshot).
     { from: 'demo-snapshot', to: 'demo-snapshot' },
+    // A messy delivery file for trying "Check your own file" on the Live monitor.
+    { from: 'docs/dataset/live/test-upload-deliveries.csv', to: 'live-test/test-upload-deliveries.csv' },
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],

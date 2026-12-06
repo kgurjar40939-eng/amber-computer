@@ -225,6 +225,19 @@ export interface LiveRow {
   planted_issue: string
 }
 
+/** "Check your own file": every row of an uploaded delivery file, checked in code. */
+export interface FileCheckView {
+  file: string
+  rows: number
+  columns: Record<string, string | null>
+  ignored_columns: string[]
+  flagged: number
+  by_issue: Record<string, number>
+  labelled: { agree: number; rows: number } | null
+  flagged_rows: { row: number; values: Record<string, string>; flags: { issue: string; label: string; detail: string; source: string }[] }[]
+  seconds: number
+}
+
 /** The live monitor: a stream of simulated site deliveries, each checked in code as it arrives. */
 export interface LiveStatus {
   running: boolean

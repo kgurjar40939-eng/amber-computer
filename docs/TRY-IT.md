@@ -53,6 +53,7 @@ You can also type your own question about the project, for example *"Which vendo
 
 ## Other things to try
 
+- **Check your own file** (top of **Live monitor**): click **Check the sample file** to check a messy file of 1,010 deliveries with problems planted in it, or **Upload a CSV** of your own. Every row is checked; flagged rows show what is wrong and where; **Save flagged rows** writes them to a CSV. The sample file is `docs/dataset/live/test-upload-deliveries.csv`.
 - **Live monitor** (menu): press **Start** and watch simulated site deliveries stream in, each checked against its purchase order as it arrives. Flagged ones show the reason and source, and appear in **Audit and Activity** and on the **Overview**. Press **Stop** to pause. Try **Fast**.
 
 - **Load demo data** (bottom left of Command Center): fills every screen at once with a recorded real run on this dataset: the four demo jobs finished over five simulated days, the emails that were sent, project memory, and the audit trail in **Audit and Activity**. Good for a quick look; **Reset sample data** starts again from day 1.

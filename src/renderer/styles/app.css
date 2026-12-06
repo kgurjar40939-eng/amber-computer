@@ -2626,3 +2626,12 @@ body.print-window #root {
 .live-table tr.flagged td {
   background: rgba(224, 168, 46, 0.08);
 }
+.file-check {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}

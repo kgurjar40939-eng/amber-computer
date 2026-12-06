@@ -21,3 +21,48 @@ writeFileSync(join(out, 'site_deliveries.csv'), csv(stream as unknown as Record<
 const planted: Record<string, number> = {}
 for (const d of stream) planted[d.planted_issue] = (planted[d.planted_issue] ?? 0) + 1
 console.log(`Wrote ${poLines.length} PO lines and ${stream.length} deliveries; planted issues: ${JSON.stringify(planted)}`)
+
+// A messy file for trying "Check your own file" (like a real export): other column names, dates
+// as dd/mm/yyyy, units inside some quantities, and 40 rows damaged on purpose (blank values, bad
+// quantities, bad dates, copied rows). The label column says what is wrong with each row.
+{
+  const rnd = (() => {
+    let a = 99
+    return () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648)
+  })()
+  const rows = stream.slice(0, 1000).map((d) => ({
+    'Delivery Date': rnd() < 0.5 ? d.date : `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}/${d.date.slice(0, 4)}`,
+    Time: d.time,
+    'DN No': d.delivery_note,
+    'PO No.': d.po_number,
+    Material: d.item,
+    Qty: rnd() < 0.3 ? `${d.quantity} ${d.unit}` : String(d.quantity),
+    UOM: d.unit,
+    Supplier: d.vendor,
+    label: d.planted_issue,
+  }))
+  const pickRow = (): number => 20 + Math.floor(rnd() * 960)
+  for (let k = 0; k < 10; k++) {
+    const i = pickRow()
+    rows[i]!.Qty = ''
+    rows[i]!.label = 'missing_value'
+  }
+  for (let k = 0; k < 10; k++) {
+    const i = pickRow()
+    rows[i]!.Qty = k % 2 ? '-5' : 'n/a'
+    rows[i]!.label = 'bad_quantity'
+  }
+  for (let k = 0; k < 10; k++) {
+    const i = pickRow()
+    rows[i]!['Delivery Date'] = k % 2 ? '31/31/2026' : 'next week'
+    rows[i]!.label = 'bad_date'
+  }
+  for (let k = 0; k < 10; k++) {
+    const from = pickRow()
+    if (rows[from]!.label !== 'none') continue
+    // The copy comes after its original, as in a real export.
+    rows.splice(from + 1 + Math.floor(rnd() * 30), 0, { ...rows[from]!, label: 'duplicate_row' })
+  }
+  writeFileSync(join(out, 'test-upload-deliveries.csv'), csv(rows))
+  console.log(`Wrote test-upload-deliveries.csv: ${rows.length} rows, ${rows.filter((r) => r.label !== 'none').length} with a labelled problem`)
+}

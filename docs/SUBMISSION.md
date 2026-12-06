@@ -33,7 +33,7 @@ Project engineers spend their days chasing vendors, checking submittals against 
 ## What it does
 Amber Computer is a general-purpose agent for construction projects. You type (or dictate) a job, attach files, and choose **Plan first** or **Start**. It ships with a fictional test project and eight example jobs, so judges can try everything at once (see `docs/TRY-IT.md`):
 
-- **Live monitor**: Start streams a simulated dataset of 20,000 site deliveries and checks each one against its purchase order as it arrives (unknown PO, wrong item or vendor, over-delivery, duplicate delivery note, very late), with the reason and source for every flag; Stop pauses it. Flags go to the audit log and the Overview, and agree with the dataset's planted labels on every row.
+- **Live monitor**: Start streams a simulated dataset of 20,000 site deliveries and checks each one against its purchase order as it arrives (unknown PO, wrong item or vendor, over-delivery, duplicate delivery note, very late), with the reason and source for every flag; Stop pauses it. Flags go to the audit log and the Overview, and agree with the dataset's planted labels on every row. **Check your own file** does the same for an uploaded CSV of deliveries: it recognises the columns by name, checks every row (plus missing values, bad quantities or dates, copied rows, unusual quantities) and saves the flagged rows as CSV.
 - **Load demo data**: one click fills every screen with a recorded real run (the four demo jobs finished over five simulated days, the emails sent, memory and the audit trail).
 - **Works like a chat**: jobs on the left (new, search, delete), each job a conversation, answers to Amber's questions typed in the same box; any job can be exported as a Markdown report or JSON, and one click resets the sample project to day 1.
 - **Plans first** and shows the plan; every step names the tool or specialist that handles it.
@@ -81,7 +81,7 @@ https://github.com/kgurjar40939-eng/amber-computer/releases/tag/v0.1.0
 https://github.com/kgurjar40939-eng/amber-computer/blob/main/docs/DATASET.md
 ```
 
-**Image gallery**: upload the 13 PNG files from the `docs/screenshots` folder (3:2, under 400 KB each).
+**Image gallery**: upload the 14 PNG files from the `docs/screenshots` folder (3:2, under 400 KB each).
 
 **Video demo link**: your own recording on YouTube (Visibility: **Public** or **Unlisted**); paste the YouTube link here.
 

@@ -34,6 +34,8 @@ const api: AmberApi = {
     stop: () => invoke(IPC.liveStop),
     restart: () => invoke(IPC.liveRestart),
     status: () => invoke(IPC.liveStatus),
+    checkFile: (sample) => invoke(IPC.liveCheckFile, sample === true),
+    saveFlagged: () => invoke(IPC.liveSaveFlagged),
   },
   app: {
     info: () => invoke(IPC.appInfo),

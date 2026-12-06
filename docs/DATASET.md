@@ -59,6 +59,8 @@ The **Live monitor** screen streams a second, larger simulated dataset: **20,000
 - [dataset/live/site_deliveries.csv](dataset/live/site_deliveries.csv): seq, date, time, gate, delivery_note, po_number, item, quantity, unit, vendor, **planted_issue**
 - [dataset/live/po_lines.csv](dataset/live/po_lines.csv): po_number, line, item, unit, quantity, vendor, promised
 
+- [dataset/live/test-upload-deliveries.csv](dataset/live/test-upload-deliveries.csv): a **messy file for "Check your own file"**: 1,010 deliveries with other column names (PO No., Material, Qty, Supplier, DN No., Delivery Date), dates in two formats, units inside some quantities, and 94 labelled problems: the planted ones plus 10 blank quantities, 10 bad quantities, 10 unreadable dates and 10 copied rows. Amber's checks agree with its `label` column on all 1,010 rows (`tests/fileCheck.test.ts`).
+
 About 7% of the deliveries have a problem planted in them, and the `planted_issue` column says which (like a fraud label in a payments dataset): `unknown_po` (307), `over_delivery` (306), `item_not_on_po` (214), `wrong_vendor` (212), `late` (180, more than a week after the promised date), `duplicate_note` (179); 18,602 are `none`. The monitor's checks are plain code and agree with the labels on all 20,000 rows (`tests/live.test.ts`).
 
 ## How to check Amber with it

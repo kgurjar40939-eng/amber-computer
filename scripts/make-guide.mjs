@@ -62,7 +62,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   <tr><th>Screen</th><th>Use it to</th></tr>
   <tr><td>Command Center</td><td>Give jobs, follow the plan and the live action log, answer questions, read reports (readable or JSON, with Copy)</td></tr>
   <tr><td>Overview</td><td>See active jobs, approvals waiting, overdue submittals and late deliveries; every number shows its source</td></tr>
-  <tr><td>Live monitor</td><td>Start streams 20,000 simulated site deliveries and checks each against its purchase order as it arrives; flagged ones show the reason and source. Stop pauses it</td></tr>
+  <tr><td>Live monitor</td><td>Start streams 20,000 simulated site deliveries and checks each against its purchase order as it arrives; flagged ones show the reason and source. Stop pauses it. Check your own file: upload a CSV of deliveries (or check the sample file) and every row is checked; save the flagged rows as CSV</td></tr>
   <tr><td>Approvals</td><td>Approve, reject or request changes to emails and orders before anything is sent</td></tr>
   <tr><td>Audit and Activity</td><td>Search everything that happened; the record is checked for tampering</td></tr>
   <tr><td>Chat, Chats</td><td>Ask quick questions or about your own documents and photos. Chats lists every conversation: search, rename, export or delete (also the bin icon next to a chat in Recents)</td></tr>
@@ -81,7 +81,7 @@ cd amber-computer
 npm install
 copy .env.example .env      (then put your two keys in .env with Notepad)
 npm run dev                 (the desktop app)
-npm test                    (155 tests, no network)
+npm test                    (158 tests, no network)
 npm run demo:check          (four real jobs end to end)
 npm run reset-sample        (sample project back to day 1)</pre>
 

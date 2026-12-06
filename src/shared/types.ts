@@ -1,5 +1,5 @@
 // Contracts shared by the main process, the preload script and the renderer.
-import type { AuditView, DayResult, JobOptions, JobSummary, JobView, LiveStatus, MemoryFact, Overview, PendingApproval, SpecialistInfo } from './jobs'
+import type { AuditView, DayResult, FileCheckView, JobOptions, JobSummary, JobView, LiveStatus, MemoryFact, Overview, PendingApproval, SpecialistInfo } from './jobs'
 
 export type ScreenId =
   | 'jobs'
@@ -651,6 +651,10 @@ export interface AmberApi {
     stop(): Promise<LiveStatus>
     restart(): Promise<LiveStatus>
     status(): Promise<LiveStatus>
+    /** Picks a CSV of deliveries (or checks the bundled sample) and checks every row. Null if cancelled. */
+    checkFile(sample?: boolean): Promise<FileCheckView | null>
+    /** Saves the flagged rows of the last checked file as CSV; the path, or null if cancelled. */
+    saveFlagged(): Promise<string | null>
   }
   app: {
     info(): Promise<AppInfo>
@@ -1001,6 +1005,8 @@ export const IPC = {
   liveStop: 'live:stop',
   liveRestart: 'live:restart',
   liveStatus: 'live:status',
+  liveCheckFile: 'live:checkFile',
+  liveSaveFlagged: 'live:saveFlagged',
   event: 'amber:event',
 } as const
 

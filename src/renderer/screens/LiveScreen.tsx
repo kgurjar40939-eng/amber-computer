@@ -1,6 +1,6 @@
-import { Play, RotateCcw, Square } from 'lucide-react'
+import { Download, FileUp, Play, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { LiveStatus } from '@shared/jobs'
+import type { FileCheckView, LiveStatus } from '@shared/jobs'
 import { errorText, PageHead } from '../components/ui'
 import { onAmberEvent } from '../store'
 
@@ -14,6 +14,31 @@ const pct = (a: number, b: number): string => (b ? `${((a / b) * 100).toFixed(1)
 export function LiveScreen() {
   const [status, setStatus] = useState<LiveStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fileResult, setFileResult] = useState<FileCheckView | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
+
+  const checkFile = async (sample: boolean): Promise<void> => {
+    setError(null)
+    setSaved(null)
+    setChecking(true)
+    try {
+      const result = await window.amber.live.checkFile(sample)
+      if (result) setFileResult(result)
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setChecking(false)
+    }
+  }
+  const saveFlagged = async (): Promise<void> => {
+    try {
+      const path = await window.amber.live.saveFlagged()
+      if (path) setSaved(path)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
 
   useEffect(() => {
     void window.amber.live.status().then(setStatus)
@@ -60,6 +85,105 @@ export function LiveScreen() {
         }
       />
       {error && <div className="notice error">{error}</div>}
+
+      <section className="file-check">
+        <div className="row spread">
+          <div>
+            <h3 style={{ margin: 0 }}>Check your own file</h3>
+            <span className="muted small">
+              Upload a CSV of deliveries (from Excel: File, Save as, CSV). Amber recognises the columns by their names (PO No., Material, Qty, Supplier, DN No., Delivery Date…) and checks every row: the
+              purchase-order checks above, plus missing values, bad quantities or dates, copied rows and unusual quantities. Nothing leaves this computer.
+            </span>
+          </div>
+          <div className="row" style={{ flexShrink: 0 }}>
+            <button type="button" className="btn primary" disabled={checking} onClick={() => void checkFile(false)}>
+              <FileUp aria-hidden /> Upload a CSV
+            </button>
+            <button type="button" className="btn" disabled={checking} onClick={() => void checkFile(true)} title="A messy sample file of 1,010 deliveries with problems planted in it">
+              Check the sample file
+            </button>
+          </div>
+        </div>
+        {checking && <div className="working">Checking every row…</div>}
+        {fileResult && (
+          <div className="stack">
+            <div className="live-stats">
+              <div className="live-stat">
+                <span className="metric-value">{fileResult.rows.toLocaleString('en-US')}</span>
+                <span className="metric-label">rows checked in {fileResult.seconds.toFixed(2)} s · {fileResult.file}</span>
+              </div>
+              <div className="live-stat warn">
+                <span className="metric-value">{fileResult.flagged.toLocaleString('en-US')}</span>
+                <span className="metric-label">rows flagged ({pct(fileResult.flagged, fileResult.rows)})</span>
+              </div>
+              <div className="live-stat good">
+                <span className="metric-value">{fileResult.labelled ? pct(fileResult.labelled.agree, fileResult.labelled.rows) : '–'}</span>
+                <span className="metric-label">{fileResult.labelled ? "agree with the file's label column" : 'no label column in this file'}</span>
+              </div>
+              <div className="live-stat">
+                <span className="metric-issues">
+                  {Object.entries(fileResult.by_issue)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([k, v]) => (
+                      <span key={k} className="tag warn">
+                        {k}: {v}
+                      </span>
+                    ))}
+                </span>
+              </div>
+            </div>
+            <span className="muted small">
+              Columns used:{' '}
+              {Object.entries(fileResult.columns)
+                .filter(([, v]) => v)
+                .map(([k, v]) => `${v} → ${k.replace('_', ' ')}`)
+                .join(' · ')}
+              {fileResult.ignored_columns.length ? ` · not used: ${fileResult.ignored_columns.join(', ')}` : ''}
+            </span>
+            <div className="row">
+              <button type="button" className="btn" disabled={!fileResult.flagged} onClick={() => void saveFlagged()}>
+                <Download aria-hidden /> Save flagged rows (CSV)
+              </button>
+              {saved && <span className="muted small">Saved to {saved}</span>}
+            </div>
+            {fileResult.flagged_rows.length > 0 && (
+              <table className="table live-table">
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>What the row says</th>
+                    <th>What Amber found</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fileResult.flagged_rows.slice(0, 100).map((r) => (
+                    <tr key={r.row} className="flagged">
+                      <td className="nowrap">{r.row}</td>
+                      <td className="small">
+                        {Object.entries(r.values)
+                          .filter(([, v]) => v)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(' · ')}
+                      </td>
+                      <td>
+                        {r.flags.map((f, i) => (
+                          <div key={i}>
+                            <span className="tag warn">{f.label}</span> {f.detail}
+                            <div className="muted small">source: {f.source}</div>
+                          </div>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {fileResult.flagged > 100 && <span className="muted small">Showing the first 100 flagged rows; Save flagged rows has all of them.</span>}
+          </div>
+        )}
+      </section>
+
+      <h3 style={{ margin: '8px 0 0' }}>Live stream</h3>
 
       <div className="live-state">
         <span className={`live-dot${s?.running ? ' on' : ''}`} aria-hidden />

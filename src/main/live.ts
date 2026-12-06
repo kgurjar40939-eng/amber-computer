@@ -27,6 +27,11 @@ export class LiveMonitor {
     return this.data
   }
 
+  /** The purchase-order lines the checks compare with. */
+  poLines(): LivePoLine[] {
+    return this.dataset().poLines
+  }
+
   get(): LiveStatus {
     this.dataset()
     return this.status

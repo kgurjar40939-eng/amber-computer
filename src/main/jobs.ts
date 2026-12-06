@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { basename, extname, isAbsolute, join } from 'node:path'
 import { app, dialog, shell, type BrowserWindow } from 'electron'
 import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
 import { attachmentProblem } from '../agent/security'
@@ -9,6 +9,9 @@ import { cleanJobOptions } from '../shared/jobs'
 import { secretName } from './ai/cloud'
 import { emit } from './events'
 import { LiveMonitor } from './live'
+import { checkDeliveryFile } from '../agent/fileCheck'
+import { audit } from '../agent/audit'
+import { readFile } from 'node:fs/promises'
 import { logActivity } from './storage/db'
 import { getSecret } from './storage/secrets'
 
@@ -19,6 +22,10 @@ import { getSecret } from './storage/secrets'
 
 let agent: Agent | null = null
 const live = new LiveMonitor(() => agent)
+let lastFlaggedCsv: { name: string; csv: string } | null = null
+
+/** The messy sample file for "Check your own file": bundled with the app, or in docs/ from source. */
+const sampleUploadFile = (): string => (app.isPackaged ? join(process.resourcesPath, 'live-test', 'test-upload-deliveries.csv') : join(app.getAppPath(), 'docs', 'dataset', 'live', 'test-upload-deliveries.csv'))
 
 /** The project folder the agent works on. */
 function projectDir(): string {
@@ -220,6 +227,34 @@ export function registerJobHandlers(
   handle(channels.liveStop!, () => live.stop())
   handle(channels.liveRestart!, () => live.restart())
   handle(channels.liveStatus!, () => live.get())
+  handle(channels.liveCheckFile!, async (sample) => {
+    let path = sampleUploadFile()
+    if (sample !== true) {
+      const window = getWindow()
+      const options = { title: 'Check a file of deliveries', properties: ['openFile' as const], filters: [{ name: 'CSV or tab-separated', extensions: ['csv', 'tsv', 'txt'] }] }
+      const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
+      if (picked.canceled || !picked.filePaths[0]) return null
+      path = picked.filePaths[0]
+    }
+    const data = await readFile(path)
+    if (data.length > 200 * 1024 * 1024) throw new Error('The file is larger than 200 MB')
+    const t0 = Date.now()
+    const name = basename(path) || 'file.csv'
+    const result = checkDeliveryFile(name, new Uint8Array(data), live.poLines())
+    lastFlaggedCsv = { name, csv: result.csv }
+    if (agent) audit(agent.db, { actor: 'user', action: 'live.file_checked', target: name, outcome: result.flagged ? 'flagged' : 'ok', details: { rows: result.rows, flagged: result.flagged, by_issue: result.by_issue, columns: result.columns } })
+    const { csv: _csv, ...view } = result
+    return { ...view, flagged_rows: view.flagged_rows.slice(0, 300), seconds: (Date.now() - t0) / 1000 }
+  })
+  handle(channels.liveSaveFlagged!, async () => {
+    if (!lastFlaggedCsv) throw new Error('Check a file first')
+    const window = getWindow()
+    const options = { title: 'Save the flagged rows', defaultPath: join(app.getPath('documents'), basename(lastFlaggedCsv.name, extname(lastFlaggedCsv.name)) + '-flagged.csv'), filters: [{ name: 'CSV', extensions: ['csv'] }] }
+    const result = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return null
+    await writeFile(result.filePath, lastFlaggedCsv.csv, 'utf8')
+    return result.filePath
+  })
   handle(channels.jobsOpenProject!, async () => {
     const error = await shell.openPath(projectDir())
     if (error) throw new Error(`Could not open the sample data folder: ${error}`)
