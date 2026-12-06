@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { cpSync, existsSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
@@ -8,15 +8,20 @@ import { logActivity } from './storage/db'
 import { getSecret } from './storage/secrets'
 
 // The agent core inside the desktop app. Jobs are stored in userData\amber-jobs.db and work on the
-// sample project (sample-project/ next to the app, or AMBER_PROJECT). Keys: the ones saved in
-// Settings › AI models first, then .env.
+// sample project (AMBER_PROJECT, or sample-project/ next to the code; the installed app copies its
+// bundled sample project into its data folder on first run). Keys: the ones saved in
+// Settings › AI models first, then .env (next to the code, or in the data folder).
 
 let agent: Agent | null = null
 
 /** The project folder the agent works on. */
 function projectDir(): string {
   if (process.env.AMBER_PROJECT) return process.env.AMBER_PROJECT
-  return join(app.getAppPath(), 'sample-project')
+  if (!app.isPackaged) return join(app.getAppPath(), 'sample-project')
+  // Installed app: work on a copy in the data folder, so a reinstall never overwrites the project.
+  const copy = join(app.getPath('userData'), 'sample-project')
+  if (!existsSync(copy)) cpSync(join(process.resourcesPath, 'sample-project'), copy, { recursive: true })
+  return copy
 }
 
 /** Gemini and Groq keys: saved in Settings first, otherwise from .env (read once at start-up). */
@@ -30,7 +35,7 @@ async function keys(): Promise<{ gemini: string | null; groq: string | null }> {
 
 /** Creates the agent and carries on with any job that was running when the app closed. */
 export function startJobs(): void {
-  loadDotEnv(app.getAppPath())
+  loadDotEnv(app.isPackaged ? app.getPath('userData') : app.getAppPath())
   const log = (line: string): void => logActivity('agent', line)
   const model: ModelFn = async (messages, tools) => realModel(await keys(), log)(messages, tools)
   agent = new Agent({

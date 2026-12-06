@@ -31,6 +31,8 @@ module.exports = {
   extraResources: [
     { from: 'resources/THIRD_PARTY_NOTICES.txt', to: 'THIRD_PARTY_NOTICES.txt' },
     { from: 'LICENSE', to: 'LICENSE.txt' },
+    // The fictional sample project; the app copies it into its data folder on first run.
+    { from: 'sample-project', to: 'sample-project', filter: ['**/*', '!.amber-state.json'] },
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
