@@ -56,6 +56,16 @@ tests/          18 unit test files (vitest)    e2e/  10 Playwright files (outdat
 - One file is marked as adapted from another project: `src/main/ai/ollamaInstall.ts` ("Adapted from FAINT AI's engine setup"), the optional installer for the local Ollama engine. The note is kept. **Open question for the owner:** FAINT AI's licence or written permission. If it is the owner's own project, a line saying so is enough.
 - No other file mentions FAINT AI.
 
+## Phase 1 (core architecture), done on the `platform` branch
+
+| Item | What changed | Test |
+|---|---|---|
+| Migrations | Versioned migrations for `amber-jobs.db` (`schema_meta`); an existing database is copied to `<file>.before-v<N>.bak` before an upgrade | Old-format database upgrades with its data and a backup |
+| Task leases | `lease_owner` / `lease_until` on jobs; a process only runs a job it holds the lease for, renews it each step and releases it at the end; a crashed process's job is taken over after 5 minutes | A job leased by another process is not run; it runs once the lease is free |
+| Policy layer | `policy.ts`: allow, approval or deny for every tool call; refused tools are hidden from the model; irreversible always needs approval | Denied tool is hidden and blocked; reversible tool needs approval when the policy says so |
+| Argument checks | `schema.ts` checks every call against the tool's JSON schema before it runs | Missing required argument is refused with a clear message |
+| Audit log | `audit.ts`: hash-chained governance events, redacted; `get_audit` over MCP | Chain verifies; editing a row is detected at that row |
+
 ## Technical debt
 
 - Settings store keys for six cloud providers, but jobs use only Gemini and Groq.

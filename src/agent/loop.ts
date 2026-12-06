@@ -1,7 +1,11 @@
+import { createHash } from 'node:crypto'
 import type { ToolCall } from '../main/ai/toolChat'
 import { isTransient, TransientError, type ToolContext, type ToolDef, type ToolOutput } from './context'
 import type { AgentDb } from './db'
 import type { Project } from './project'
+import { audit } from './audit'
+import { authorize, type Policy } from './policy'
+import { validate } from './schema'
 import { findInjection, redact } from './security'
 import { toolByName, toolSpecs } from './tools'
 import { buildReport } from './truth'
@@ -20,7 +24,14 @@ export interface LoopDeps {
   onUpdate(jobId: string): void
   /** True when the agent is shutting down: stop after the current step, leave the job "running". */
   shouldStop(): boolean
+  /** This process's id for task leases. */
+  owner: string
+  /** Which tools may run, and which need a human's approval. */
+  policy: Policy
 }
+
+/** How long a lease lasts without renewal. A crashed process's jobs can be taken over after this. */
+export const LEASE_MS = 5 * 60_000
 
 const MAX_STEPS_PER_RUN = 30
 const MAX_NUDGES = 2
@@ -91,15 +102,34 @@ export class JobRunner {
     this.deps.onUpdate(job.id)
   }
 
-  /** Runs a job until it finishes, has to wait, or the step limit is reached. */
-  async run(jobId: string): Promise<void> {
+  /**
+   * Runs a job until it finishes, has to wait, or the step limit is reached. Returns false when
+   * another process holds the job's lease (it is running there), so it is not run twice.
+   */
+  async run(jobId: string): Promise<boolean> {
+    const { db, owner } = this.deps
+    if (!db.acquireLease(jobId, owner, LEASE_MS)) {
+      this.deps.log(`${jobId} is being run by another process; not starting it here`)
+      return false
+    }
+    try {
+      await this.steps(jobId)
+    } finally {
+      db.releaseLease(jobId, owner)
+    }
+    return true
+  }
+
+  private async steps(jobId: string): Promise<void> {
     const { db, model, log } = this.deps
+    const tools = toolSpecs(this.deps.policy)
     let steps = 0
     let nudges = 0
     for (;;) {
       if (this.deps.shouldStop()) return
       const job = db.getJob(jobId)
       if (!job || job.status !== 'running') return
+      db.acquireLease(jobId, this.deps.owner, LEASE_MS) // renew while working
 
       const pending = pendingCalls(job.messages)
       if (pending.length > 0) {
@@ -118,7 +148,7 @@ export class JobRunner {
       let result
       try {
         try {
-          result = await model(compactForModel(job.messages), toolSpecs())
+          result = await model(compactForModel(job.messages), tools)
         } catch (first) {
           // Both models busy or rate-limited: wait once, logged as a retry, before asking a human.
           if (!(first instanceof Error) || !/429|quota|rate limit|did not answer|Could not reach|problems/i.test(first.message)) throw first
@@ -126,7 +156,7 @@ export class JobRunner {
           this.deps.onUpdate(jobId)
           log(`model busy (${first.message.slice(0, 80)}); retrying in ${RETRY_MODEL_AFTER_MS / 1000} s`)
           await new Promise((r) => setTimeout(r, RETRY_MODEL_AFTER_MS))
-          result = await model(compactForModel(job.messages), toolSpecs())
+          result = await model(compactForModel(job.messages), tools)
         }
       } catch (error) {
         const message = redact(error instanceof Error ? error.message : String(error))
@@ -137,6 +167,7 @@ export class JobRunner {
           job.waiting = { question: `The AI model could not be reached (${message}). Answer anything to try again.`, why: 'Model error' }
           db.saveJob(job)
         })
+        audit(db, { actor: 'system', action: 'model.failed', jobId, outcome: 'failed', details: { error: message } })
         this.deps.onUpdate(jobId)
         return
       }
@@ -211,7 +242,19 @@ export class JobRunner {
     if (!tool) {
       return this.answer(job, call, { error: `There is no tool called ${call.function.name}` }, { jobId: job.id, kind: 'error', name: call.function.name, input: args, output: { error: 'unknown tool' }, status: 'failed', day })
     }
-    if (tool.risk === 'irreversible') return this.runIrreversible(job, call, tool, args)
+    // Every call goes through the policy first: allowed, needs a human's approval, or refused.
+    const decision = authorize(this.deps.policy, tool)
+    if (decision.kind === 'deny') {
+      audit(this.deps.db, { actor: 'agent', action: 'tool.denied', jobId: job.id, target: tool.name, outcome: 'denied', details: { reason: decision.reason } })
+      return this.answer(job, call, { error: decision.reason, kind: 'permission' }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error: decision.reason, kind: 'permission' }, status: 'failed', day })
+    }
+    // Then the arguments are checked against the tool's schema, before anything runs.
+    const problems = validate(args, tool.parameters as Parameters<typeof validate>[1])
+    if (problems.length) {
+      const error = `Invalid arguments: ${problems.join('; ')}`
+      return this.answer(job, call, { error, kind: 'validation' }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error, kind: 'validation' }, status: 'failed', day })
+    }
+    if (decision.kind === 'approval') return this.runWithApproval(job, call, tool, args)
 
     const outcome = await this.runWithRetry(job, tool, args)
     if ('error' in outcome) {
@@ -226,6 +269,7 @@ export class JobRunner {
       if (suspicious) {
         out.output = { ...(out.output as object), security_warning: `${INJECTION_WARNING} Found: "${suspicious}"` }
         this.deps.log(`${tool.name}: possible prompt injection in what it read: "${suspicious}"`)
+        audit(this.deps.db, { actor: 'system', action: 'content.flagged', jobId: job.id, target: tool.name, outcome: 'flagged', details: { found: suspicious } })
       }
     }
     const isSpecialist = Boolean(out.specialist)
@@ -252,6 +296,7 @@ export class JobRunner {
       return
     }
     this.answer(job, call, out.output, action)
+    if (tool.name === 'finish') audit(this.deps.db, { actor: 'agent', action: 'job.finished', jobId: job.id, target: job.goal, outcome: 'ok', details: out.output })
   }
 
   /** Read, reversible and control tools. A transient failure is retried once, logged as "retry". */
@@ -281,11 +326,15 @@ export class JobRunner {
     }
   }
 
-  /** send_email / place_order: a human approves first, and the idempotency key makes it happen once. */
-  private async runIrreversible(job: Job, call: ToolCall, tool: ToolDef, args: Record<string, unknown>): Promise<void> {
+  /**
+   * Tools that need a human's approval (send_email, place_order, or any tool the policy names): a
+   * human approves first, and the idempotency key makes the action happen at most once.
+   */
+  private async runWithApproval(job: Job, call: ToolCall, tool: ToolDef, args: Record<string, unknown>): Promise<void> {
     const { db } = this.deps
     const day = this.deps.project.today().today
-    const key = tool.idempotencyKey!(args, job.id)
+    const key = tool.idempotencyKey ? tool.idempotencyKey(args, job.id) : `${job.id}:${tool.name}:${createHash('sha256').update(JSON.stringify(args)).digest('hex').slice(0, 16)}`
+    const asked = tool.summary ? tool.summary(args) : `Run ${tool.name} with ${JSON.stringify(args).slice(0, 200)}`
     const done = db.actionWithKey(key)
     if (done) {
       return this.answer(
@@ -307,13 +356,15 @@ export class JobRunner {
       }
       // If something read in this job tried to instruct the AI, the person approving is told.
       const warned = db.actionsFor(job.id).some((a) => Boolean((a.output as { security_warning?: string } | null)?.security_warning))
-      const summary = `${warned ? 'Check carefully: a file read in this job contained text that tried to instruct the AI. ' : ''}${tool.summary!(args)}`
-      db.transaction(() => {
-        approval = db.addApproval(job.id, summary, { tool: tool.name, args, tool_call_id: call.id, idempotency_key: key })
-        const action = db.addAction({ jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: approval.id, asked: summary }, status: 'pending', day })
-        db.linkApproval(approval.id, action.id)
+      const summary = `${warned ? 'Check carefully: a file read in this job contained text that tried to instruct the AI. ' : ''}${asked}`
+      const created = db.transaction(() => {
+        const made = db.addApproval(job.id, summary, { tool: tool.name, args, tool_call_id: call.id, idempotency_key: key })
+        const action = db.addAction({ jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: made.id, asked: summary }, status: 'pending', day })
+        db.linkApproval(made.id, action.id)
         db.saveJob(job)
+        return made
       })
+      audit(db, { actor: 'agent', action: 'approval.requested', jobId: job.id, target: summary, outcome: 'requested', details: { tool: tool.name, approval_id: created.id, idempotency_key: key } })
       this.deps.onUpdate(job.id)
       return
     }
@@ -330,6 +381,7 @@ export class JobRunner {
     }
     try {
       this.answer(job, call, out.output, { jobId: job.id, kind: 'tool', name: tool.name, input: { ...args, approval_id: approval.id }, output: out.output, sources: out.sources ?? [], status: 'done', idempotencyKey: key, day })
+      audit(db, { actor: 'agent', action: tool.risk === 'irreversible' ? 'external.action' : 'approved.action', jobId: job.id, target: asked, outcome: 'ok', details: { tool: tool.name, approval_id: approval.id, idempotency_key: key, result: out.output } })
     } catch (error) {
       // UNIQUE idempotency key: another run already recorded it. Say so instead of doing it twice.
       if (!String(error).includes('UNIQUE')) throw error

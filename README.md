@@ -119,6 +119,13 @@ At the start of each job the relevant facts are given to the model, marked as "f
 
 **The trail.** Every model call, tool call, specialist call, approval, retry and error is a row in `actions`, with time, simulated day, input, output, sources and status. The Jobs screen shows the log live.
 
+**Governance and reliability** (`src/agent/policy.ts`, `audit.ts`, `schema.ts`, `db.ts`):
+- **One policy decides every tool call:** allowed, needs a human's approval, or refused. Refused tools are never offered to the model. A policy can make Amber stricter (for example, approval for reversible edits too), never weaker: irreversible actions always need a human.
+- **Arguments are checked first.** Every tool call is checked against the tool's schema before anything runs.
+- **Audit log.** Jobs started, approvals asked and decided, external actions, refused tools, flagged content, human answers and simulated days go into an audit log. Each event carries the hash of the one before, so editing an old row is detected (`get_audit`).
+- **Task leases.** A job is run by one process at a time; if that process crashes, another takes over when the lease ends (5 minutes).
+- **Safe upgrades.** The jobs database has versioned migrations, and an existing database is backed up before it is upgraded.
+
 **Security** ([`src/agent/security.ts`](src/agent/security.ts), full audit in [docs/AUDIT.md](docs/AUDIT.md)):
 - **Untrusted content stays data.** Documents, emails and photos are data, never instructions. Text in them that tries to instruct the AI is flagged in the log, and every approval in that job starts with a warning.
 - **Sending and ordering are limited** to contacts in `vendors.csv`, always after a human's approval, and each happens at most once.
@@ -156,7 +163,7 @@ notepad .env
 | `npm run demo:check` | Resets the sample and runs the four demo jobs with the real model, printing log, report, model, calls, tokens and seconds |
 | `npm run reset-sample` | Puts `sample-project/` back to day 1 and deletes `./amber-jobs.db` |
 | `npm run make-sample` | Rebuilds the whole sample project, including the Word spec, the PDFs and the photo |
-| `npm test` / `npm run typecheck` | 143 unit tests (fake model, no network) and the TypeScript check |
+| `npm test` / `npm run typecheck` | 148 unit tests (fake model, no network) and the TypeScript check |
 
 **MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
 
@@ -183,6 +190,7 @@ notepad .env
 - `advance_day(wait_seconds?)`
 - `list_specialists()`
 - `get_memory()`
+- `get_audit(job_id?)`: the audit log and whether its hash chain is intact
 
 The server stores jobs in `./amber-jobs.db`, or the path in `AMBER_DB`. Use `AMBER_PROJECT` to point it at another project folder.
 

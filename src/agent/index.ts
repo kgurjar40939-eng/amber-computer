@@ -12,6 +12,8 @@ import { describeSpecialists } from './specialists/registry'
 import { describeTools } from './tools'
 import { undoAction } from './tools/write'
 import { attachmentProblem, redact } from './security'
+import { audit, listAudit, verifyAudit } from './audit'
+import { DEFAULT_POLICY, type Policy } from './policy'
 import type { Job, JobSummary, JobView, MemoryFact, ModelFn, SpecialistInfo } from './types'
 
 // The agent core's public face, shared by the desktop app (IPC), the MCP server and the tests.
@@ -25,6 +27,8 @@ export interface AgentOptions {
   model: ModelFn
   log?: (line: string) => void
   onUpdate?: (jobId: string) => void
+  /** Which tools may run and which need approval. Default: irreversible tools need a human. */
+  policy?: Policy
 }
 
 export class Agent {
@@ -35,6 +39,8 @@ export class Agent {
   private readonly log: (line: string) => void
   private readonly onUpdate: (jobId: string) => void
   private stopping = false
+  /** This process's id for task leases. */
+  private readonly owner = `agent-${process.pid}-${randomUUID().slice(0, 8)}`
 
   constructor(options: AgentOptions) {
     this.db = new AgentDb(options.dbPath)
@@ -50,6 +56,8 @@ export class Agent {
       log: this.log,
       onUpdate: (id) => this.onUpdate(id),
       shouldStop: () => this.stopping,
+      owner: this.owner,
+      policy: options.policy ?? DEFAULT_POLICY,
     })
   }
 
@@ -62,7 +70,10 @@ export class Agent {
       if (!inside.startsWith('..') && !isAbsolute(inside)) return this.project.rel(this.project.resolve(inside))
       // A file from elsewhere: documents and photos only, never from protected folders.
       const problem = attachmentProblem(p)
-      if (problem) throw new Error(problem)
+      if (problem) {
+        audit(this.db, { actor: 'user', action: 'attachment.refused', target: p, outcome: 'denied', details: { reason: problem } })
+        throw new Error(problem)
+      }
       const folder = /\.(png|jpe?g|webp)$/i.test(p) ? 'photos' : 'uploads'
       mkdirSync(join(this.project.root, folder), { recursive: true })
       const target = join(this.project.root, folder, basename(p))
@@ -95,6 +106,7 @@ export class Agent {
       updatedAt: now,
     }
     this.db.insertJob(job)
+    audit(this.db, { actor: 'user', action: 'job.started', jobId: job.id, target: clean, outcome: 'ok', details: { attachments: files, memory_given: job.memoryUsed } })
     this.log(`started ${job.id}: ${clean}`)
     void this.kick(job.id)
     return job
@@ -106,6 +118,13 @@ export class Agent {
     if (running) return running
     const promise = this.runner
       .run(jobId)
+      .then((ran) => {
+        // Another process is running it (or crashed while running it): look again when its lease ends.
+        if (!ran && !this.stopping) {
+          const until = this.db.leaseOf(jobId).until ?? Date.now()
+          setTimeout(() => void this.kick(jobId), Math.max(1000, until - Date.now() + 1000)).unref()
+        }
+      })
       .catch((error) => this.log(`${jobId} stopped with an error: ${error instanceof Error ? error.stack : String(error)}`))
       .finally(() => this.active.delete(jobId))
     this.active.set(jobId, promise)
@@ -179,6 +198,7 @@ export class Agent {
         this.db.saveJob(job)
       }
     })
+    audit(this.db, { actor: 'user', action: 'approval.decided', jobId: job.id, target: approval.summary, outcome: approve ? 'approved' : 'rejected', details: { approval_id: approvalId, tool: approval.payload.tool, idempotency_key: approval.payload.idempotency_key } })
     this.onUpdate(job.id)
     if (this.db.getJob(job.id)!.status === 'running') void this.kick(job.id)
     return this.getJob(job.id)!
@@ -197,6 +217,7 @@ export class Agent {
       this.db.addAction({ jobId, kind: 'tool', name: 'human_answer', input: { question }, output: { answer: text }, status: 'done', day: this.project.today().today })
       this.db.saveJob(job)
     })
+    audit(this.db, { actor: 'user', action: 'human.answered', jobId, target: question ?? null, outcome: 'ok', details: { answer: text.slice(0, 500) } })
     void this.kick(jobId)
     return this.getJob(jobId)!
   }
@@ -204,6 +225,7 @@ export class Agent {
   /** Moves the simulated clock one day forward, applies its events and wakes waiting jobs. */
   advanceDay(): DayResult {
     const result = advanceDay(this.project, this.db)
+    audit(this.db, { actor: 'user', action: 'day.advanced', target: result.today, outcome: 'ok', details: { events: result.events, woken: result.woken } })
     this.log(`day ${result.day} (${result.today}): ${result.events.length} events, woke ${result.woken.length} job(s)`)
     for (const id of result.woken) void this.kick(id)
     return result
@@ -223,6 +245,11 @@ export class Agent {
 
   getMemory(): MemoryFact[] {
     return this.db.listMemory()
+  }
+
+  /** The audit log (all jobs, or one), and whether its hash chain is intact. */
+  getAudit(jobId?: string) {
+    return { verified: verifyAudit(this.db), events: listAudit(this.db, { jobId, limit: 2000 }) }
   }
 
   undo(actionId: number): string {

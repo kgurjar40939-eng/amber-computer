@@ -5,7 +5,8 @@ import type { Action, ActionKind, Approval, Job, JobStatus, MemoryFact, Source }
 // AMBER_DB or ./amber-jobs.db. Every step is saved in one transaction, so a restart never loses or
 // repeats work.
 
-const SCHEMA = `
+// Migration 1: the first schema. IF NOT EXISTS, so databases made before versioning upgrade cleanly.
+const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY,
   goal TEXT NOT NULL,
@@ -49,6 +50,57 @@ CREATE TABLE IF NOT EXISTS project_memory (
   created_by_job TEXT,
   created_at INTEGER NOT NULL
 );`
+
+/**
+ * Schema changes, in order. Each runs once, inside a transaction, and the version is kept in
+ * schema_meta. Never edit an entry that has shipped: add a new one at the end.
+ */
+const MIGRATIONS: string[] = [
+  SCHEMA_V1,
+  // 2: task leases (only one process runs a job at a time) and the tamper-evident audit log.
+  `ALTER TABLE jobs ADD COLUMN lease_owner TEXT;
+   ALTER TABLE jobs ADD COLUMN lease_until INTEGER;
+   CREATE TABLE audit_events (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     at INTEGER NOT NULL,
+     actor TEXT NOT NULL CHECK (actor IN ('user','agent','system')),
+     action TEXT NOT NULL,
+     job_id TEXT,
+     target TEXT,
+     outcome TEXT NOT NULL,
+     details TEXT NOT NULL DEFAULT '{}',
+     prev_hash TEXT NOT NULL,
+     hash TEXT NOT NULL
+   );
+   CREATE INDEX audit_by_job ON audit_events(job_id, id);`,
+]
+
+export const SCHEMA_VERSION = MIGRATIONS.length
+
+/**
+ * Brings a database up to the latest schema. A database that already holds data is copied to
+ * "<file>.before-v<N>.bak" first (VACUUM INTO makes a consistent copy), so an upgrade can be undone.
+ */
+function migrate(db: DatabaseSync, path: string): void {
+  db.exec('CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+  const row = db.prepare("SELECT value FROM schema_meta WHERE key = 'version'").get() as { value: string } | undefined
+  let version = row ? Number(row.value) : 0
+  if (version >= MIGRATIONS.length) return
+  const hasData = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'jobs'").get() !== undefined
+  if (hasData && path !== ':memory:') db.exec(`VACUUM INTO '${`${path}.before-v${MIGRATIONS.length}.bak`.replace(/'/g, "''")}'`)
+  while (version < MIGRATIONS.length) {
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      db.exec(MIGRATIONS[version]!)
+      version += 1
+      db.prepare("INSERT INTO schema_meta (key, value) VALUES ('version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(version))
+      db.exec('COMMIT')
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
+  }
+}
 
 const parse = <T>(text: string | null, fallback: T): T => {
   if (text === null) return fallback
@@ -115,6 +167,20 @@ const toAction = (r: ActionRow): Action => ({
   idempotencyKey: r.idempotency_key,
 })
 
+/** One row of the audit log as stored. */
+export interface AuditRow {
+  id: number
+  at: number
+  actor: 'user' | 'agent' | 'system'
+  action: string
+  job_id: string | null
+  target: string | null
+  outcome: string
+  details: string
+  prev_hash: string
+  hash: string
+}
+
 export interface NewAction {
   jobId: string
   kind: ActionKind
@@ -134,7 +200,56 @@ export class AgentDb {
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;')
-    this.db.exec(SCHEMA)
+    migrate(this.db, path)
+  }
+
+  schemaVersion(): number {
+    const row = this.db.prepare("SELECT value FROM schema_meta WHERE key = 'version'").get() as { value: string } | undefined
+    return row ? Number(row.value) : 0
+  }
+
+  // Task leases ------------------------------------------------------------------------------
+
+  /**
+   * Takes (or renews) the job for one process. False when another process holds a lease that has
+   * not expired, so two processes never run the same job at once.
+   */
+  acquireLease(jobId: string, owner: string, ms: number): boolean {
+    const now = Date.now()
+    const result = this.db
+      .prepare('UPDATE jobs SET lease_owner = ?, lease_until = ? WHERE id = ? AND (lease_owner IS NULL OR lease_owner = ? OR lease_until < ?)')
+      .run(owner, now + ms, jobId, owner, now)
+    return Number(result.changes) === 1
+  }
+
+  releaseLease(jobId: string, owner: string): void {
+    this.db.prepare('UPDATE jobs SET lease_owner = NULL, lease_until = NULL WHERE id = ? AND lease_owner = ?').run(jobId, owner)
+  }
+
+  leaseOf(jobId: string): { owner: string | null; until: number | null } {
+    const row = this.db.prepare('SELECT lease_owner AS owner, lease_until AS until FROM jobs WHERE id = ?').get(jobId) as { owner: string | null; until: number | null } | undefined
+    return row ?? { owner: null, until: null }
+  }
+
+  // Audit log (hashes are computed in audit.ts) ---------------------------------------------------
+
+  lastAuditHash(): string | null {
+    const row = this.db.prepare('SELECT hash FROM audit_events ORDER BY id DESC LIMIT 1').get() as { hash: string } | undefined
+    return row?.hash ?? null
+  }
+
+  insertAudit(row: { at: number; actor: string; action: string; job_id: string | null; target: string | null; outcome: string; details: string; prev_hash: string; hash: string }): void {
+    this.db
+      .prepare('INSERT INTO audit_events (at, actor, action, job_id, target, outcome, details, prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(row.at, row.actor, row.action, row.job_id, row.target, row.outcome, row.details, row.prev_hash, row.hash)
+  }
+
+  auditRows(filter: { jobId?: string; limit?: number } = {}): AuditRow[] {
+    const limit = Math.max(1, Math.min(5000, filter.limit ?? 5000))
+    const rows = filter.jobId
+      ? this.db.prepare('SELECT * FROM audit_events WHERE job_id = ? ORDER BY id LIMIT ?').all(filter.jobId, limit)
+      : this.db.prepare('SELECT * FROM audit_events ORDER BY id LIMIT ?').all(limit)
+    return rows as unknown as AuditRow[]
   }
 
   close(): void {

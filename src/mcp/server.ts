@@ -117,6 +117,15 @@ server.registerTool('list_specialists', { description: 'Lists the specialists th
 
 server.registerTool('get_memory', { description: 'Lists project memory: facts saved by earlier jobs, each with its source.' }, () => safe(() => agent.getMemory()))
 
+server.registerTool(
+  'get_audit',
+  {
+    description: 'Returns the audit log (jobs started, approvals asked and decided, external actions, refused tools, flagged content) and whether its hash chain is intact.',
+    inputSchema: { job_id: z.string().optional().describe('Optional: only this job') },
+  },
+  ({ job_id }) => safe(() => agent.getAudit(job_id)),
+)
+
 async function main(): Promise<void> {
   await server.connect(new StdioServerTransport())
   const resumed = agent.resume()

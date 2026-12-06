@@ -10,3 +10,4 @@ test-results/
 sample-project/.amber-state.json
 scripts/dev/
 *.zip
+*.bak
