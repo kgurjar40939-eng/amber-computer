@@ -1,0 +1,1089 @@
+Reset C:\Users\HP\Projects\amber-computer\sample-project to day 1 (2026-12-01) and removed ./amber-jobs.db
+=== Job 1: Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.
+  [agent] started job-01c659ed: Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.
+  [demo:check approves #1] Send an email to projects@nimbus-chillers.example.com: "Overdue Submittal: S-002 CH-01 Air-cooled chillers"
+  [demo:check approves #2] Send an email to sales@halden-power.example.com: "Overdue Submittal: S-003 GEN-01 Diesel generator 2000 kVA"
+  [demo:check approves #3] Send an email to pm@orion-ups.example.com: "Overdue Submittal: S-004 UPS-01 UPS system"
+  [demo:check approves #4] Send an email to submittals@vantara-fire.example.com: "Overdue Submittal: S-005 FIRE-01 Clean agent fire suppression"
+  [agent] day 2 (2026-12-02): 3 events, woke 1 job(s)
+  >>> Next day: day 2 (2026-12-02). Events: any_read will fail once (Project file server timed out (simulated outage)) | New email from submittals@vantara-fire.example.com: "RE: FIRE-01 clean agent suppression submittal" | New email from pm@orion-ups.example.com: "RE: UPS-01 submittal". Woke: job-01c659ed
+  [agent] read_inbox failed (Project file server timed out (simulated outage)); retrying once
+  [agent] day 3 (2026-12-03): 3 events, woke 1 job(s)
+  >>> Next day: day 3 (2026-12-03). Events: New email from sales@halden-power.example.com: "RE: GEN-01 submittal and delivery" | purchase_orders.csv: {"po_number":"PO-4503"} changed to {"promised_delivery":"2027-02-24"} | New email from submittals@kestrel.example.com: "SWGR-01 busbar material". Woke: job-01c659ed
+  [agent] pacing: waiting 32 s to stay under Gemini's free limit of 15 requests a minute
+  >>> Stopped the agent mid-job (status running, 47 actions). Starting a new agent on the same database...
+  >>> Resumed: job-01c659ed
+  [agent] day 4 (2026-12-04): 1 events, woke 1 job(s)
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  >>> Next day: day 4 (2026-12-04). Events: New email from pm@orion-ups.example.com: "UPS-01 submittal attached". Woke: job-01c659ed
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 2 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] day 5 (2026-12-05): 1 events, woke 1 job(s)
+  >>> Next day: day 5 (2026-12-05). Events: New email from projects@nimbus-chillers.example.com: "RE: CH-01 chiller submittal". Woke: job-01c659ed
+--- action log (65 actions) ---
+  #  1 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     set_plan
+  #  2 2026-12-01 tool       set_plan                     done     {"steps":[{"step":"Get today's date","handler":"tool:get_today"},{"handler":"tool:query_cs
+  #  3 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     get_today, query_csv
+  #  4 2026-12-01 tool       get_today                    done     {}
+  #  5 2026-12-01 tool       query_csv                    done     {"file":"submittal_log.csv"}
+  #  6 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     read_inbox
+  #  7 2026-12-01 tool       read_inbox                   done     {"folder":"inbox"}
+  #  8 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     list_files
+  #  9 2026-12-01 tool       list_files                   done     {}
+  # 10 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     query_csv
+  # 11 2026-12-01 tool       query_csv                    done     {"file":"vendors.csv"}
+  # 12 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     query_csv
+  # 13 2026-12-01 tool       query_csv                    done     {"file":"schedule.csv"}
+  # 14 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     call_specialist
+  # 15 2026-12-01 specialist schedule_risk                done     {"item_tags":["CH-01","GEN-01","UPS-01","FIRE-01"]}
+  # 16 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     send_email, send_email, send_email, send_email
+  # 17 2026-12-01 approval   send_email                   pending  {"body":"Dear Nimbus Chillers team,\n\nWe are writing to follow up on the overdue submitta
+  # 18 2026-12-01 approval   send_email                   pending  {"to":"sales@halden-power.example.com","subject":"Overdue Submittal: S-003 GEN-01 Diesel g
+  # 19 2026-12-01 approval   send_email                   pending  {"to":"pm@orion-ups.example.com","body":"Dear Orion UPS Solutions team,\n\nWe are writing 
+  # 20 2026-12-01 approval   send_email                   pending  {"body":"Dear Vantara Fire Systems team,\n\nWe are writing to follow up on the overdue sub
+  # 21 2026-12-01 approval   send_email                   done     {"approval_id":1}
+  # 22 2026-12-01 approval   send_email                   done     {"approval_id":2}
+  # 23 2026-12-01 approval   send_email                   done     {"approval_id":3}
+  # 24 2026-12-01 approval   send_email                   done     {"approval_id":4}
+  # 25 2026-12-01 tool       send_email                   done     {"body":"Dear Nimbus Chillers team,\n\nWe are writing to follow up on the overdue submitta
+  # 26 2026-12-01 tool       send_email                   done     {"to":"sales@halden-power.example.com","subject":"Overdue Submittal: S-003 GEN-01 Diesel g
+  # 27 2026-12-01 tool       send_email                   done     {"to":"pm@orion-ups.example.com","body":"Dear Orion UPS Solutions team,\n\nWe are writing 
+  # 28 2026-12-01 tool       send_email                   done     {"body":"Dear Vantara Fire Systems team,\n\nWe are writing to follow up on the overdue sub
+  # 29 2026-12-01 model      gemini-3.5-flash-lite (gemini) done     wait_for
+  # 30 2026-12-01 tool       wait_for                     done     {"until":"2026-12-08","reason":"Waiting for vendor replies to submittal chase emails sent 
+  # 31 2026-12-02 tool       wake_up                      done     {"until":"2026-12-08","new_messages":true,"since_date":"2026-12-01","reason":"Waiting for 
+  # 32 2026-12-02 model      gemini-3.5-flash-lite (gemini) done     read_inbox
+  # 33 2026-12-02 retry      read_inbox                   failed   {"since":"2026-12-02","folder":"inbox"}
+  # 34 2026-12-02 tool       read_inbox                   done     {"since":"2026-12-02","folder":"inbox"}
+  # 35 2026-12-02 model      gemini-3.5-flash-lite (gemini) done     update_plan, update_plan, update_submittal_log, update_submittal_log
+  # 36 2026-12-02 tool       update_plan                  done     {"status":"done","handler":"tool:query_csv","id":2,"note":"Completed late submittals ident
+  # 37 2026-12-02 tool       update_plan                  done     {"note":"Checked inbox, received replies from Vantara and Orion","status":"done","id":3,"h
+  # 38 2026-12-02 tool       update_submittal_log         done     {"reason":"Vantara replied that the submittal was submitted on 2026-12-02","last_contact":
+  # 39 2026-12-02 tool       update_submittal_log         done     {"source_file":"inbox/2026-12-02_msg-102.json","reason":"Orion replied that submittal will
+  # 40 2026-12-02 model      gemini-3.5-flash-lite (gemini) done     wait_for
+  # 41 2026-12-02 tool       wait_for                     done     {"reason":"Waiting for remaining chase replies from Nimbus Chillers and Halden Power Syste
+  # 42 2026-12-03 tool       wake_up                      done     {"until":"2026-12-08","new_messages":true,"since_date":"2026-12-02","reason":"Waiting for 
+  # 43 2026-12-03 model      gemini-3.5-flash-lite (gemini) done     read_inbox
+  # 44 2026-12-03 tool       read_inbox                   done     {"since":"2026-12-03","folder":"inbox"}
+  # 45 2026-12-03 model      gemini-3.5-flash-lite (gemini) done     update_submittal_log
+  # 46 2026-12-03 tool       update_submittal_log         done     {"source_file":"inbox/2026-12-03_msg-201.json","id":"S-003","reason":"Halden Power replied
+  # 47 2026-12-03 model      gemini-3.5-flash-lite (gemini) done     wait_for
+  # 48 2026-12-03 tool       wait_for                     done     {"until":"2026-12-08","reason":"Waiting for reply from Nimbus Chillers Ltd regarding S-002
+  # 49 2026-12-04 tool       wake_up                      done     {"until":"2026-12-08","new_messages":true,"since_date":"2026-12-03","reason":"Waiting for 
+  # 50 2026-12-04 model      gemini-3.5-flash-lite (gemini) done     read_inbox
+  # 51 2026-12-04 tool       read_inbox                   done     {"folder":"inbox","since":"2026-12-04"}
+  # 52 2026-12-04 model      gemini-3.5-flash-lite (gemini) done     update_submittal_log
+  # 53 2026-12-04 tool       update_submittal_log         done     {"reason":"Orion emailed stating submittal attached, but attachment file was missing from 
+  # 54 2026-12-04 model      gemini-3.5-flash-lite (gemini) done     wait_for
+  # 55 2026-12-04 tool       wait_for                     done     {"reason":"Waiting for reply from Nimbus Chillers Ltd regarding S-002 CH-01 submittal unti
+  # 56 2026-12-05 tool       wake_up                      done     {"until":"2026-12-08","new_messages":true,"since_date":"2026-12-04","reason":"Waiting for 
+  # 57 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_inbox
+  # 58 2026-12-05 tool       read_inbox                   done     {"folder":"inbox","since":"2026-12-05"}
+  # 59 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_submittal_log
+  # 60 2026-12-05 tool       update_submittal_log         done     {"id":"S-002","last_contact":"2026-12-05","source_file":"inbox/2026-12-05_msg-401.json","r
+  # 61 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_plan, update_plan
+  # 62 2026-12-05 tool       update_plan                  done     {"note":"Checked schedule risk for late items: CH-01 and GEN-01 are at high risk due to de
+  # 63 2026-12-05 tool       update_plan                  done     {"note":"Completed chasing late submittals, updating log, and assessing schedule risk","id
+  # 64 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     finish
+  # 65 2026-12-05 tool       finish                       done     {"summary":"Chased all submittals more than a week late as of 2026-12-01 (S-002, S-003, S-
+--- report ---
+{
+  "job_id": "job-01c659ed",
+  "goal": "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.",
+  "status": "done",
+  "summary": "Chased all submittals more than a week late as of 2026-12-01 (S-002, S-003, S-004, S-005). Updated the submittal log as vendors replied. Vantara (S-005) submitted on Dec 2; Orion (S-004) sent email with missing attachment; Halden Power (S-003) promised submittal by Dec 8 and notified delivery delay to Feb 24, 2027; Nimbus Chillers (S-002) promised submittal by Dec 12. Schedule risk analysis indicates CH-01 and GEN-01 are at high risk.",
+  "findings": [
+    {
+      "statement": "S-002 (CH-01) was 21 days late on 2026-12-01; Nimbus Chillers replied on 2026-12-05 stating the submittal will be sent on 2026-12-12 due to factory backlog.",
+      "sources": [
+        {
+          "file": "submittal_log.csv",
+          "quote": "S-002,CH-01,Air-cooled chillers (2 nos),23 64 16,Nimbus Chillers Ltd,2026-11-10,,Not submitted,2026-11-12",
+          "location": "row 3 (S-002)"
+        },
+        {
+          "file": "inbox/2026-12-05_msg-401.json",
+          "location": "message body",
+          "quote": "Because of a factory backlog the CH-01 submittal will be sent on 12 December 2026."
+        }
+      ],
+      "confidence": 0.95
+    },
+    {
+      "statement": "S-003 (GEN-01) was 13 days late on 2026-12-01; Halden Power replied on 2026-12-03 stating submittal will be sent on 2026-12-08 and delivery moved to 2027-02-24.",
+      "sources": [
+        {
+          "file": "inbox/2026-12-03_msg-201.json",
+          "location": "message body",
+          "quote": "The GEN-01 submittal will be sent on 8 December 2026. We also have to tell you that the factory test bay is booked, so delivery of the generator set on PO-4503 moves from 10 February 2027 to 24 February 2027."
+        }
+      ],
+      "confidence": 0.8
+    },
+    {
+      "statement": "S-005 (FIRE-01) was 9 days late on 2026-12-01; Vantara Fire replied on 2026-12-02 confirming submission, and the log was updated to Under review.",
+      "sources": [
+        {
+          "quote": "S-005,FIRE-01,Clean agent fire suppression,21 22 00,Vantara Fire Systems,2026-11-22,,Not submitted,2026-11-21",
+          "file": "submittal_log.csv",
+          "location": "row 6 (S-005)"
+        },
+        {
+          "file": "inbox/2026-12-02_msg-101.json",
+          "quote": "We submitted the FIRE-01 submittal today, 2 December 2026, through your document portal.",
+          "location": "message body"
+        }
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "actions_taken": [
+    {
+      "action_id": 2,
+      "kind": "tool",
+      "name": "set_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 4,
+      "kind": "tool",
+      "name": "get_today",
+      "summary": "done"
+    },
+    {
+      "action_id": 5,
+      "kind": "tool",
+      "name": "query_csv",
+      "summary": "done"
+    },
+    {
+      "action_id": 7,
+      "kind": "tool",
+      "name": "read_inbox",
+      "summary": "done"
+    },
+    {
+      "action_id": 9,
+      "kind": "tool",
+      "name": "list_files",
+      "summary": "done"
+    },
+    {
+      "action_id": 11,
+      "kind": "tool",
+      "name": "query_csv",
+      "summary": "done"
+    },
+    {
+      "action_id": 13,
+      "kind": "tool",
+      "name": "query_csv",
+      "summary": "done"
+    },
+    {
+      "action_id": 15,
+      "kind": "specialist",
+      "name": "schedule_risk",
+      "summary": "done"
+    },
+    {
+      "action_id": 17,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "pending"
+    },
+    {
+      "action_id": 18,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "pending"
+    },
+    {
+      "action_id": 19,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "pending"
+    },
+    {
+      "action_id": 20,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "pending"
+    },
+    {
+      "action_id": 21,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "done"
+    },
+    {
+      "action_id": 22,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "done"
+    },
+    {
+      "action_id": 23,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "done"
+    },
+    {
+      "action_id": 24,
+      "kind": "approval",
+      "name": "send_email",
+      "summary": "done"
+    },
+    {
+      "action_id": 25,
+      "kind": "tool",
+      "name": "send_email",
+      "summary": "done (once only: job-01c659ed:send_email:projects@nimbus-chillers.example.com)"
+    },
+    {
+      "action_id": 26,
+      "kind": "tool",
+      "name": "send_email",
+      "summary": "done (once only: job-01c659ed:send_email:sales@halden-power.example.com)"
+    },
+    {
+      "action_id": 27,
+      "kind": "tool",
+      "name": "send_email",
+      "summary": "done (once only: job-01c659ed:send_email:pm@orion-ups.example.com)"
+    },
+    {
+      "action_id": 28,
+      "kind": "tool",
+      "name": "send_email",
+      "summary": "done (once only: job-01c659ed:send_email:submittals@vantara-fire.example.com)"
+    },
+    {
+      "action_id": 30,
+      "kind": "tool",
+      "name": "wait_for",
+      "summary": "done"
+    },
+    {
+      "action_id": 31,
+      "kind": "tool",
+      "name": "wake_up",
+      "summary": "done"
+    },
+    {
+      "action_id": 33,
+      "kind": "retry",
+      "name": "read_inbox",
+      "summary": "failed"
+    },
+    {
+      "action_id": 34,
+      "kind": "tool",
+      "name": "read_inbox",
+      "summary": "done"
+    },
+    {
+      "action_id": 36,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 37,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 38,
+      "kind": "tool",
+      "name": "update_submittal_log",
+      "summary": "done"
+    },
+    {
+      "action_id": 39,
+      "kind": "tool",
+      "name": "update_submittal_log",
+      "summary": "done"
+    },
+    {
+      "action_id": 41,
+      "kind": "tool",
+      "name": "wait_for",
+      "summary": "done"
+    },
+    {
+      "action_id": 42,
+      "kind": "tool",
+      "name": "wake_up",
+      "summary": "done"
+    },
+    {
+      "action_id": 44,
+      "kind": "tool",
+      "name": "read_inbox",
+      "summary": "done"
+    },
+    {
+      "action_id": 46,
+      "kind": "tool",
+      "name": "update_submittal_log",
+      "summary": "done"
+    },
+    {
+      "action_id": 48,
+      "kind": "tool",
+      "name": "wait_for",
+      "summary": "done"
+    },
+    {
+      "action_id": 49,
+      "kind": "tool",
+      "name": "wake_up",
+      "summary": "done"
+    },
+    {
+      "action_id": 51,
+      "kind": "tool",
+      "name": "read_inbox",
+      "summary": "done"
+    },
+    {
+      "action_id": 53,
+      "kind": "tool",
+      "name": "update_submittal_log",
+      "summary": "done"
+    },
+    {
+      "action_id": 55,
+      "kind": "tool",
+      "name": "wait_for",
+      "summary": "done"
+    },
+    {
+      "action_id": 56,
+      "kind": "tool",
+      "name": "wake_up",
+      "summary": "done"
+    },
+    {
+      "action_id": 58,
+      "kind": "tool",
+      "name": "read_inbox",
+      "summary": "done"
+    },
+    {
+      "action_id": 60,
+      "kind": "tool",
+      "name": "update_submittal_log",
+      "summary": "done"
+    },
+    {
+      "action_id": 62,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 63,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    }
+  ],
+  "specialists_used": [
+    {
+      "name": "schedule_risk",
+      "step": 15,
+      "checked_how": "Plain code: promised_delivery from purchase_orders.csv compared with the activity start and float in schedule.csv; the schedule row was linked with find_item (tag or name match); each promise was also compared with the lead_time range from past orders. Every row used is quoted exactly."
+    }
+  ],
+  "memory_used": [],
+  "memory_added": [
+    {
+      "id": 1,
+      "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)"
+    },
+    {
+      "id": 2,
+      "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)"
+    },
+    {
+      "id": 3,
+      "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)"
+    },
+    {
+      "id": 4,
+      "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)"
+    }
+  ],
+  "at_risk_items": [
+    {
+      "action": "Urge Nimbus Chillers to expedite submittal before 2026-12-12 and monitor manufacturing schedule to recover 5 days delay.",
+      "risk": "High",
+      "item": "CH-01 (Main rooftop chillers / S-002)",
+      "why": "Promised delivery (2027-01-25) is 5 days after needed date (2027-01-20), exceeding the 2-day activity float. Submittal is promised by 2026-12-12."
+    },
+    {
+      "risk": "High",
+      "action": "Discuss generator delivery delay (moved to 2027-02-24) with Halden Power and explore schedule mitigation for activity A-120.",
+      "why": "Promised delivery delayed to 2027-02-24 (needed 2027-02-05), which is 19 days late, exceeding the 3-day activity float. Submittal promised by 2026-12-08.",
+      "item": "GEN-01 (Standby diesel genset / S-003)"
+    }
+  ],
+  "needs_human": [
+    {
+      "question": "Please verify: S-004 (UPS-01) was 11 days late on 2026-12-01; Orion replied on 2026-12-04 stating submittal was attached, but the attachment file was missing from the project.",
+      "why": "Removed from the findings: no source could be checked (quote not found in submittal_log.csv; quote not found in inbox/2026-12-04_msg-301.json)."
+    }
+  ],
+  "conflicts": [],
+  "flags": [],
+  "usage": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": 22,
+    "input_tokens": 254743,
+    "output_tokens": 3286,
+    "seconds": 45.6
+  }
+}
+--- usage: model gemini-3.5-flash-lite, 22 calls, 254743 input + 3286 output tokens, 45.6 s of model time, 84 s wall time ---
+=== Job 2: Check whether the switchgear submittal from the vendor meets our spec and tell me what is missing.
+  [agent] started job-d678708b: Check whether the switchgear submittal from the vendor meets our spec and tell me what is missing.
+  [agent] pacing: waiting 30 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 2 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 3 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+--- action log (24 actions) ---
+  # 66 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     set_plan
+  # 67 2026-12-05 tool       set_plan                     done     {"steps":[{"step":"Find the switchgear item tag and submittal record","handler":"tool:find
+  # 68 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     find_item
+  # 69 2026-12-05 tool       find_item                    done     {"query":"switchgear"}
+  # 70 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     list_files
+  # 71 2026-12-05 tool       list_files                   done     {}
+  # 72 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_document
+  # 73 2026-12-05 tool       read_document                done     {"path":"specs/26 24 13 Switchgear.docx"}
+  # 74 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_document
+  # 75 2026-12-05 tool       read_document                done     {"path":"specs/Kestrel submittal SWGR-01.pdf"}
+  # 76 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_document
+  # 77 2026-12-05 tool       read_document                done     {"path":"inbox/2026-11-28_msg-002.json"}
+  # 78 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_document
+  # 79 2026-12-05 tool       read_document                done     {"path":"inbox/2026-12-03_msg-202.json"}
+  # 80 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_plan
+  # 81 2026-12-05 tool       update_plan                  done     {"status":"done","id":1,"handler":"tool:find_item"}
+  # 82 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_plan
+  # 83 2026-12-05 tool       update_plan                  done     {"status":"done","id":2,"handler":"tool:search_documents"}
+  # 84 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     call_specialist
+  # 85 2026-12-05 specialist spec_check                   done     {"spec":"specs/26 24 13 Switchgear.docx","documents":["specs/Kestrel submittal SWGR-01.pdf
+  # 86 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_plan
+  # 87 2026-12-05 tool       update_plan                  done     {"handler":"call_specialist","status":"done","id":3}
+  # 88 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     finish
+  # 89 2026-12-05 tool       finish                       done     {"needs_human":[{"question":"Should we accept Kestrel's verbal/email confirmation that bus
+--- report ---
+{
+  "job_id": "job-d678708b",
+  "goal": "Check whether the switchgear submittal from the vendor meets our spec and tell me what is missing.",
+  "status": "done",
+  "summary": "The switchgear submittal (S-001) from Kestrel Switchgear Pvt Ltd for SWGR-01 was evaluated against specification section 26 24 13. It complies with voltage, enclosure (IP54), internal separation (Form 4b Type 6), circuit breaker, metering, and type-testing standards. However, it deviates on short-time withstand current (50 kA offered vs 65 kA required), has a conflict regarding busbar material (submittal states aluminium while subsequent email states tinned copper), and is missing shop drawings and factory acceptance test witness requirements.",
+  "findings": [
+    {
+      "statement": "The short-time withstand current rating in submittal S-001 is 50 kA for 1 second, which deviates from the specification requirement of 65 kA for 1 second.",
+      "sources": [
+        {
+          "location": "section “2.1 RATINGS”",
+          "file": "specs/26 24 13 Switchgear.docx",
+          "quote": "Rated short-time withstand current: 65 kA for 1 second."
+        },
+        {
+          "quote": "Rated short-time withstand current: 50 kA for 1 second.",
+          "file": "specs/Kestrel submittal SWGR-01.pdf",
+          "location": "p. 1"
+        }
+      ],
+      "confidence": 0.9
+    },
+    {
+      "statement": "There is a direct conflict regarding busbar material: submittal S-001 specifies aluminium busbars (prohibited by the spec), while email msg-202 from the vendor later confirms tinned copper busbars as per specification.",
+      "sources": [
+        {
+          "file": "specs/26 24 13 Switchgear.docx",
+          "location": "section “2.2 CONSTRUCTION”",
+          "quote": "C. Busbars: tinned copper throughout. Aluminium busbars are not acceptable."
+        },
+        {
+          "file": "specs/Kestrel submittal SWGR-01.pdf",
+          "quote": "Busbars: aluminium, tin-plated joints.",
+          "location": "p. 1"
+        },
+        {
+          "location": "message msg-202",
+          "file": "inbox/2026-12-03_msg-202.json",
+          "quote": "our busbars are tinned copper as per your specification"
+        }
+      ],
+      "confidence": 0.9
+    },
+    {
+      "statement": "Submittal S-001 lacks shop drawings (single-line diagram, front elevations, and busbar arrangement) required by Section 1.2 of the specification.",
+      "sources": [
+        {
+          "location": "section “1.2 SUBMITTALS”",
+          "quote": "B. Shop drawings with single-line diagram, front elevations and busbar arrangement.",
+          "file": "specs/26 24 13 Switchgear.docx"
+        }
+      ],
+      "confidence": 0.9
+    },
+    {
+      "statement": "Submittal S-001 does not address factory acceptance test witness requirements or the required 14 days notice.",
+      "sources": [
+        {
+          "quote": "B. Factory acceptance test witnessed by the owner's engineer, with 14 days notice.",
+          "file": "specs/26 24 13 Switchgear.docx",
+          "location": "section “2.4 TESTING”"
+        }
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "actions_taken": [
+    {
+      "action_id": 67,
+      "kind": "tool",
+      "name": "set_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 69,
+      "kind": "tool",
+      "name": "find_item",
+      "summary": "done"
+    },
+    {
+      "action_id": 71,
+      "kind": "tool",
+      "name": "list_files",
+      "summary": "done"
+    },
+    {
+      "action_id": 73,
+      "kind": "tool",
+      "name": "read_document",
+      "summary": "done"
+    },
+    {
+      "action_id": 75,
+      "kind": "tool",
+      "name": "read_document",
+      "summary": "done"
+    },
+    {
+      "action_id": 77,
+      "kind": "tool",
+      "name": "read_document",
+      "summary": "done"
+    },
+    {
+      "action_id": 79,
+      "kind": "tool",
+      "name": "read_document",
+      "summary": "done"
+    },
+    {
+      "action_id": 81,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 83,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 85,
+      "kind": "specialist",
+      "name": "spec_check",
+      "summary": "done"
+    },
+    {
+      "action_id": 87,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    }
+  ],
+  "specialists_used": [
+    {
+      "name": "spec_check",
+      "step": 85,
+      "checked_how": "AI (gemini-3.5-flash-lite) compared the clauses; code then checked every quote against the extracted text of its file: 18 of 18 clause results verified, the rest marked unverified. 1 clause(s) where documents disagree recorded as conflicts."
+    }
+  ],
+  "memory_used": [
+    {
+      "id": 1,
+      "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)"
+    },
+    {
+      "id": 2,
+      "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)"
+    },
+    {
+      "id": 3,
+      "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)"
+    },
+    {
+      "id": 4,
+      "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)"
+    }
+  ],
+  "memory_added": [],
+  "at_risk_items": [
+    {
+      "risk": "Submittal non-compliance with specification requirements",
+      "item": "SWGR-01",
+      "action": "Request clarification and revised submittal from Kestrel Switchgear regarding the short-time withstand current rating (50 kained vs 65 kA required), busbar material discrepancy, missing shop drawings, and factory acceptance test witness requirements.",
+      "why": "The switchgear submittal (S-001) deviates on short-time withstand current (50 kA vs 65 kA required), contains a direct conflict regarding busbar material between the PDF submittal (aluminium) and subsequent email (tinned copper), and is missing shop drawings and factory acceptance test witness/notice details."
+    }
+  ],
+  "needs_human": [
+    {
+      "question": "Should we accept Kestrel's verbal/email confirmation that busbars are tinned copper despite the written submittal stating aluminium, and how should we address the 50 kA short-time withstand current rating (vs 65 kA required)?",
+      "why": "Vendor email conflicts with the submitted product data sheet on busbar material, and the short-time withstand current rating is lower than specified."
+    },
+    {
+      "question": "Which is right about clause 2.2.C of specs/26 24 13 Switchgear.docx?",
+      "why": "inbox/2026-12-03_msg-202.json says it complies (\"our busbars are tinned copper as per your specification\"), but specs/Kestrel submittal SWGR-01.pdf says otherwise (\"Busbars: aluminium, tin-plated joints.\")."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "clause 2.2.C of specs/26 24 13 Switchgear.docx",
+      "between": [
+        "inbox/2026-12-03_msg-202.json",
+        "specs/Kestrel submittal SWGR-01.pdf"
+      ],
+      "detail": "inbox/2026-12-03_msg-202.json says it complies (\"our busbars are tinned copper as per your specification\"), but specs/Kestrel submittal SWGR-01.pdf says otherwise (\"Busbars: aluminium, tin-plated joints.\").",
+      "sources": [
+        {
+          "file": "inbox/2026-12-03_msg-202.json",
+          "location": "message msg-202",
+          "quote": "our busbars are tinned copper as per your specification"
+        },
+        {
+          "file": "specs/Kestrel submittal SWGR-01.pdf",
+          "location": "p. 1",
+          "quote": "Busbars: aluminium, tin-plated joints."
+        }
+      ]
+    }
+  ],
+  "flags": [],
+  "usage": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": 14,
+    "input_tokens": 88033,
+    "output_tokens": 3560,
+    "seconds": 22
+  }
+}
+--- usage: model gemini-3.5-flash-lite, 14 calls, 88033 input + 3560 output tokens, 22 s of model time, 57 s wall time ---
+=== Job 3: Here's a photo of today's delivery note (sample-project/photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do.
+  [agent] started job-78f9ac4e: Here's a photo of today's delivery note (sample-project/photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do.
+  [agent] pacing: waiting 4 s to stay under Gemini's free limit of 15 requests a minute
+--- action log (14 actions) ---
+  # 90 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     set_plan
+  # 91 2026-12-05 tool       set_plan                     done     {"steps":[{"step":"Read delivery note DN-7781 for PO-4506","handler":"tool:read_photo"},{"
+  # 92 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     read_photo, find_item
+  # 93 2026-12-05 tool       read_photo                   done     {"path":"photos/DN-7781 delivery note PO-4506.png","question":"What are the lines, quantit
+  # 94 2026-12-05 tool       find_item                    done     {"query":"PO-4506"}
+  # 95 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     call_specialist
+  # 96 2026-12-05 specialist delivery_check               done     {"read_photo_action_id":93,"po_number":"PO-4506"}
+  # 97 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     update_plan, update_plan, update_plan, update_plan
+  # 98 2026-12-05 tool       update_plan                  done     {"status":"done","id":1}
+  # 99 2026-12-05 tool       update_plan                  done     {"id":2,"status":"done"}
+  #100 2026-12-05 tool       update_plan                  done     {"id":3,"status":"done"}
+  #101 2026-12-05 tool       update_plan                  done     {"status":"doing","id":4}
+  #102 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     finish
+  #103 2026-12-05 tool       finish                       done     {"conflicts":[],"findings":[{"confidence":0.95,"sources":[{"file":"photos/DN-7781 delivery
+--- report ---
+{
+  "job_id": "job-78f9ac4e",
+  "goal": "Here's a photo of today's delivery note (sample-project/photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do.",
+  "status": "done",
+  "summary": "Checked delivery note DN-7781 against PO-4506. Items CT-01 and CT-03 were delivered in full, but item CT-02 (Cable tray bend 90 deg 300 mm) has a short delivery of 2 units (22 delivered out of 24 ordered).",
+  "findings": [
+    {
+      "statement": "Delivery note DN-7781 shows a short delivery of 2 units for item CT-02 (Cable tray bend 90 deg 300 mm); 22 nos were delivered against 24 nos ordered on PO-4506.",
+      "sources": [
+        {
+          "file": "photos/DN-7781 delivery note PO-4506.png",
+          "location": "line 2 (read_photo action #93)",
+          "quote": "CT-02 Cable tray bend 90 deg 300 mm 22"
+        },
+        {
+          "location": "row 8",
+          "quote": "PO-4506,CT-02,Cable tray bend 90 deg 300 mm,24,Brightline Cables,2026-11-02,2026-12-01,86400",
+          "file": "purchase_orders.csv"
+        }
+      ],
+      "confidence": 0.95
+    },
+    {
+      "statement": "Item CT-01 (Cable tray ladder type 300 mm x 3 m) was delivered in full (120 nos delivered vs 120 nos ordered on PO-4506).",
+      "sources": [
+        {
+          "quote": "CT-01 Cable tray ladder type 300 mm x 3 m 120",
+          "location": "line 1 (read_photo action #93)",
+          "file": "photos/DN-7781 delivery note PO-4506.png"
+        },
+        {
+          "quote": "PO-4506,CT-01,Cable tray ladder type 300 mm x 3 m,120,Brightline Cables,2026-11-02,2026-12-01,540000",
+          "file": "purchase_orders.csv",
+          "location": "row 7"
+        }
+      ],
+      "confidence": 0.95
+    },
+    {
+      "statement": "Item CT-03 (Cable tray coupler set) was delivered in full (250 sets delivered vs 250 sets ordered on PO-4506).",
+      "sources": [
+        {
+          "location": "line 3 (read_photo action #93)",
+          "file": "photos/DN-7781 delivery note PO-4506.png",
+          "quote": "CT-03 Cable tray coupler set 250"
+        },
+        {
+          "location": "row 9",
+          "quote": "PO-4506,CT-03,Cable tray coupler set,250,Brightline Cables,2026-11-02,2026-12-01,62500",
+          "file": "purchase_orders.csv"
+        }
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "actions_taken": [
+    {
+      "action_id": 91,
+      "kind": "tool",
+      "name": "set_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 93,
+      "kind": "tool",
+      "name": "read_photo",
+      "summary": "done"
+    },
+    {
+      "action_id": 94,
+      "kind": "tool",
+      "name": "find_item",
+      "summary": "done"
+    },
+    {
+      "action_id": 96,
+      "kind": "specialist",
+      "name": "delivery_check",
+      "summary": "done"
+    },
+    {
+      "action_id": 98,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 99,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 100,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 101,
+      "kind": "tool",
+      "name": "update_plan",
+      "summary": "done"
+    }
+  ],
+  "specialists_used": [
+    {
+      "name": "delivery_check",
+      "step": 96,
+      "checked_how": "Plain code: 3 lines read from the photo by read_photo (action #93) matched to 3 lines of PO-4506 in purchase_orders.csv by item code, then by description."
+    }
+  ],
+  "memory_used": [
+    {
+      "id": 1,
+      "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)"
+    },
+    {
+      "id": 2,
+      "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)"
+    },
+    {
+      "id": 3,
+      "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)"
+    },
+    {
+      "id": 4,
+      "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)"
+    }
+  ],
+  "memory_added": [],
+  "at_risk_items": [
+    {
+      "item": "CT-02",
+      "action": "Contact Brightline Cables to report the shortage of 2 units of CT-02 (Cable tray bend 90 deg 300 mm) and request backorder delivery.",
+      "why": "PO-4506 ordered 24 nos of CT-02, but delivery note DN-7781 lists only 22 nos delivered.",
+      "risk": "Short delivery (2 nos missing)"
+    }
+  ],
+  "needs_human": [],
+  "conflicts": [],
+  "flags": [],
+  "usage": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": 6,
+    "input_tokens": 27539,
+    "output_tokens": 1383,
+    "seconds": 8.1
+  }
+}
+--- usage: model gemini-3.5-flash-lite, 6 calls, 27539 input + 1383 output tokens, 8.1 s of model time, 12 s wall time ---
+=== Job 4: Which purchase orders will arrive after the schedule needs them, and what should we do about each?
+  [agent] started job-11e4afd0: Which purchase orders will arrive after the schedule needs them, and what should we do about each?
+  [agent] pacing: waiting 28 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 3 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+  [agent] pacing: waiting 1 s to stay under Gemini's free limit of 15 requests a minute
+--- action log (12 actions) ---
+  #104 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     set_plan
+  #105 2026-12-05 tool       set_plan                     done     {"steps":[{"step":"List files to find purchase orders, schedule, and other records","handl
+  #106 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     list_files
+  #107 2026-12-05 tool       list_files                   done     {}
+  #108 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     query_csv
+  #109 2026-12-05 tool       query_csv                    done     {"file":"purchase_orders.csv"}
+  #110 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     query_csv
+  #111 2026-12-05 tool       query_csv                    done     {"file":"schedule.csv"}
+  #112 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     call_specialist
+  #113 2026-12-05 specialist schedule_risk                done     {"item_tags":["SWGR-01","CH-01","GEN-01","UPS-01","FIRE-01","CT-01","CT-02","CT-03","TX-01
+  #114 2026-12-05 model      gemini-3.5-flash-lite (gemini) done     finish
+  #115 2026-12-05 tool       finish                       done     {"findings":[{"statement":"PO-4502 (CH-01) has a promised delivery of 2027-01-25, which is
+--- report ---
+{
+  "job_id": "job-11e4afd0",
+  "goal": "Which purchase orders will arrive after the schedule needs them, and what should we do about each?",
+  "status": "done",
+  "summary": "Analyzed purchase orders against project schedule need dates and lead-time history. Identified PO-4502 (CH-01) and PO-4503 (GEN-01) as arriving significantly past their schedule need dates (exceeding float). PO-4501 (SWGR-01) arrives exactly on the limit of its float. A conflict exists for TX-01 (PO-4507) between its PO promise and historical lead times.",
+  "findings": [
+    {
+      "statement": "PO-4502 (CH-01) has a promised delivery of 2027-01-25, which is 5 days after the schedule need date of 2027-01-20 (exceeding its 2-day float).",
+      "sources": [
+        {
+          "file": "schedule.csv",
+          "quote": "A-110,Lift and set rooftop chiller plant,2027-01-20,2027-02-03,Rooftop air-cooled chillers x2,2",
+          "location": "row 3"
+        }
+      ],
+      "confidence": 0.75
+    },
+    {
+      "statement": "PO-4503 (GEN-01) has a promised delivery of 2027-02-24, which is 19 days after the schedule need date of 2027-02-05 (exceeding its 3-day float).",
+      "sources": [
+        {
+          "quote": "PO-4503,GEN-01,Diesel generator set 2000 kVA,1,Halden Power Systems,2026-10-01,2027-02-24,31000000",
+          "location": "row 4",
+          "file": "purchase_orders.csv"
+        },
+        {
+          "file": "schedule.csv",
+          "location": "row 4",
+          "quote": "A-120,Install standby power plant,2027-02-05,2027-02-20,Standby diesel genset,3"
+        }
+      ],
+      "confidence": 0.95
+    },
+    {
+      "statement": "PO-4501 (SWGR-01) has a promised delivery of 2027-01-20, which is 5 days late relative to the needed date of 2027-01-15 (equal to its 5-day float).",
+      "sources": [
+        {
+          "location": "row 2",
+          "quote": "PO-4501,SWGR-01,Main LV switchgear line-up,1,Kestrel Switchgear Pvt Ltd,2026-09-20,2027-01-20,18500000",
+          "file": "purchase_orders.csv"
+        },
+        {
+          "quote": "A-100,Install and energise main LV switchboard,2027-01-15,2027-02-05,Main LV switchboard,5",
+          "file": "schedule.csv",
+          "location": "row 2"
+        }
+      ],
+      "confidence": 0.95
+    },
+    {
+      "statement": "PO-4511 (ATS-01) has a promised delivery of 2027-01-10, which is 2 days after the needed date of 2027-01-08, but arrives within its 6-day float.",
+      "sources": [
+        {
+          "file": "purchase_orders.csv",
+          "quote": "PO-4511,ATS-01,Automatic transfer switch 4000 A,2,Kestrel Switchgear Pvt Ltd,2026-10-12,2027-01-10,5400000",
+          "location": "row 14"
+        },
+        {
+          "quote": "A-190,Transfer switch installation,2027-01-08,2027-01-20,Automatic transfer switches,6",
+          "file": "schedule.csv",
+          "location": "row 11"
+        }
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "actions_taken": [
+    {
+      "action_id": 105,
+      "kind": "tool",
+      "name": "set_plan",
+      "summary": "done"
+    },
+    {
+      "action_id": 107,
+      "kind": "tool",
+      "name": "list_files",
+      "summary": "done"
+    },
+    {
+      "action_id": 109,
+      "kind": "tool",
+      "name": "query_csv",
+      "summary": "done"
+    },
+    {
+      "action_id": 111,
+      "kind": "tool",
+      "name": "query_csv",
+      "summary": "done"
+    },
+    {
+      "action_id": 113,
+      "kind": "specialist",
+      "name": "schedule_risk",
+      "summary": "done"
+    }
+  ],
+  "specialists_used": [
+    {
+      "name": "schedule_risk",
+      "step": 113,
+      "checked_how": "Plain code: promised_delivery from purchase_orders.csv compared with the activity start and float in schedule.csv; the schedule row was linked with find_item (tag or name match); each promise was also compared with the lead_time range from past orders. Every row used is quoted exactly."
+    }
+  ],
+  "memory_used": [
+    {
+      "id": 1,
+      "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)"
+    },
+    {
+      "id": 2,
+      "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)"
+    },
+    {
+      "id": 3,
+      "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)"
+    },
+    {
+      "id": 4,
+      "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)"
+    }
+  ],
+  "memory_added": [],
+  "at_risk_items": [
+    {
+      "action": "Request expedited delivery from Nimbus Chillers Ltd and monitor submittal approval.",
+      "why": "Promised delivery is 2027-01-25, which is 5 days after the schedule need date of 2027-01-20, exceeding the 2-day float by 3 days. Past order history suggests likely delivery around 2027-01-28.",
+      "item": "CH-01 (PO-4502)",
+      "risk": "High"
+    },
+    {
+      "action": "Request expedited delivery from Halden Power Systems and accelerate submittal process.",
+      "why": "Promised delivery is 2027-02-24, which is 19 days after the schedule need date of 2027-02-05, exceeding the 3-day float by 16 days. Past order history suggests likely delivery around 2027-02-21.",
+      "item": "GEN-01 (PO-4503)",
+      "risk": "High"
+    },
+    {
+      "action": "Monitor Tessel Transformers delivery due to conflict between PO promise (2026-12-28) and historical lead times (likely 2027-01-11, after needed date 2027-01-05).",
+      "risk": "Low/Conflict",
+      "why": "PO promised delivery is 2026-12-28 (before needed date 2027-01-05), but historical lead times indicate delivery between 2027-01-08 and 2027-01-23.",
+      "item": "TX-01 (PO-4507)"
+    },
+    {
+      "why": "Promised delivery is 2027-01-20, exactly matching the 5-day float after the needed date of 2027-01-15.",
+      "item": "SWGR-01 (PO-4501)",
+      "risk": "Medium",
+      "action": "Monitor delivery against float; request earlier delivery if possible."
+    }
+  ],
+  "needs_human": [
+    {
+      "question": "Which is right about TX-01?",
+      "why": "PO-4507 promises 2026-12-28, but past orders put delivery between 2027-01-08 and 2027-01-23 (likely 2027-01-11)."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "TX-01",
+      "between": [
+        "purchase_orders.csv (PO-4507 promise)",
+        "lead_time (past orders)"
+      ],
+      "detail": "PO-4507 promises 2026-12-28, but past orders put delivery between 2027-01-08 and 2027-01-23 (likely 2027-01-11)."
+    }
+  ],
+  "flags": [],
+  "usage": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": 6,
+    "input_tokens": 37750,
+    "output_tokens": 1933,
+    "seconds": 12.2
+  }
+}
+--- usage: model gemini-3.5-flash-lite, 6 calls, 37750 input + 1933 output tokens, 12.2 s of model time, 46 s wall time ---
+=== Project memory ===
+  #1 Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: "RE: CH-01 chiller submittal"). (source: inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email))
+  #2 Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: "RE: GEN-01 submittal and delivery"). (source: inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email))
+  #3 Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: "RE: UPS-01 submittal"). (source: inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email))
+  #4 Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: "RE: FIRE-01 clean agent suppression submittal"). (source: inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email))
+=== Fallbacks and retries seen ===
+  read_inbox failed (Project file server timed out (simulated outage)); retrying once
+=== Summary ===
+  job-01c659ed done             22 calls, 254743+3286 tokens, 45.6s model, 84s wall | findings 3, needs_human 1, conflicts 0, memory used 0 added 4
+  job-d678708b done             14 calls, 88033+3560 tokens, 22s model, 57s wall | findings 4, needs_human 2, conflicts 1, memory used 4 added 0
+  job-78f9ac4e done             6 calls, 27539+1383 tokens, 8.1s model, 12s wall | findings 3, needs_human 0, conflicts 0, memory used 4 added 0
+  job-11e4afd0 done             6 calls, 37750+1933 tokens, 12.2s model, 46s wall | findings 4, needs_human 1, conflicts 1, memory used 4 added 0

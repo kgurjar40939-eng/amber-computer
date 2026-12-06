@@ -1,0 +1,14 @@
+po_number,item_tag,item,quantity,vendor,order_date,promised_delivery,amount_inr
+PO-4501,SWGR-01,Main LV switchgear line-up,1,Kestrel Switchgear Pvt Ltd,2026-09-20,2027-01-20,18500000
+PO-4502,CH-01,Air-cooled chiller 500 kW,2,Nimbus Chillers Ltd,2026-09-25,2027-01-25,42000000
+PO-4503,GEN-01,Diesel generator set 2000 kVA,1,Halden Power Systems,2026-10-01,2027-02-10,31000000
+PO-4504,UPS-01,UPS module 500 kVA,4,Orion UPS Solutions,2026-10-05,2027-02-01,26000000
+PO-4505,FIRE-01,"Clean agent suppression system, data hall 1",1,Vantara Fire Systems,2026-10-10,2027-02-15,9500000
+PO-4506,CT-01,Cable tray ladder type 300 mm x 3 m,120,Brightline Cables,2026-11-02,2026-12-01,540000
+PO-4506,CT-02,Cable tray bend 90 deg 300 mm,24,Brightline Cables,2026-11-02,2026-12-01,86400
+PO-4506,CT-03,Cable tray coupler set,250,Brightline Cables,2026-11-02,2026-12-01,62500
+PO-4507,TX-01,Transformer 2.5 MVA 11/0.433 kV,2,Tessel Transformers,2026-09-15,2026-12-28,16000000
+PO-4508,BMS-01,BMS controllers and field devices,1,Corvid Controls,2026-10-20,2027-01-15,7200000
+PO-4509,BUS-01,LV busduct 4000 A,1,Meridian Busway,2026-10-01,2026-12-20,6800000
+PO-4510,CRAH-01,Computer room air handler 100 kW,8,Polar Air Systems,2026-10-15,2027-01-30,19200000
+PO-4511,ATS-01,Automatic transfer switch 4000 A,2,Kestrel Switchgear Pvt Ltd,2026-10-12,2027-01-10,5400000

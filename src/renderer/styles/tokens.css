@@ -1,0 +1,60 @@
+/* Amber design tokens. The only place colours and type are defined: no screen defines its own. */
+:root {
+  /* The accent colour, used sparingly: primary actions, the selected item, switches, the wordmark.
+     The variables keep their old names (--green-*) so no screen had to change; the values are amber. */
+  --green-300: #ffc35c;
+  --green-500: #f5a524;
+  --green-700: #c27c0e;
+  --green-900: #4a3208;
+  --green-wash: rgba(245, 165, 36, 0.1);
+
+  /* Forest ink: a green-tinted dark, never flat black. */
+  --ink: #0f1412;
+  --sidebar: #131916;
+  --surface: #181f1b;
+  --surface-raised: #202823;
+  --hover: rgba(232, 237, 234, 0.05);
+  --border: #29312c;
+  --border-strong: #36403a;
+  --steel: #d7ddd9;
+  --text: #e8edea;
+  --text-muted: #98a39d;
+  --text-faint: #6f7a74;
+  --warn: #e0a82e;
+  --danger: #e5484d;
+
+  --on-green: #1a1205;
+  --focus: var(--green-300);
+
+  /* Windows' own fonts: nothing bundled, nothing to license. Bahnschrift (an engineered DIN)
+     for headings and the greeting; Segoe UI Variable for everything you read and click. */
+  --font: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Type scale (1.25 ratio from 14px). */
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-md: 14px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-hero: 40px;
+
+  --radius-s: 6px;
+  --radius: 10px;
+  --radius-l: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --titlebar-h: 40px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 56px;
+  --content-w: 760px;
+  --chat-w: 780px;
+}

@@ -1,0 +1,12 @@
+activity_id,activity,start,finish,needs_item,float_days
+A-100,Install and energise main LV switchboard,2027-01-15,2027-02-05,Main LV switchboard,5
+A-110,Lift and set rooftop chiller plant,2027-01-20,2027-02-03,Rooftop air-cooled chillers x2,2
+A-120,Install standby power plant,2027-02-05,2027-02-20,Standby diesel genset,3
+A-130,UPS room fit-out,2027-03-01,2027-03-20,UPS-01,25
+A-140,"Gas suppression install, data hall 1",2027-03-10,2027-03-24,Gas suppression system DH1,30
+A-150,Transformer delivery and energisation,2027-01-05,2027-01-18,TX-01,10
+A-160,Busway installation,2026-12-22,2027-01-12,Busduct 4000A,4
+A-170,"CRAH installation, data hall 1",2027-02-01,2027-02-26,Computer room air handlers,8
+A-180,BMS commissioning,2027-03-15,2027-04-02,BMS-01,12
+A-190,Transfer switch installation,2027-01-08,2027-01-20,Automatic transfer switches,6
+A-200,"Cable tray installation, level 1",2026-12-03,2026-12-24,Cable tray 300mm ladder,1

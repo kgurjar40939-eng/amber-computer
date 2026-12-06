@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Amber Computer mark">
+  <!-- A simple mark: an amber tile with a dark "A" whose crossbar is a level line. -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#F5A524"/>
+  <path fill="#0F1412" fill-rule="evenodd" d="M128 40 L216 212 H174 L158 178 H98 L82 212 H40 Z M112 146 H144 L128 110 Z"/>
+</svg>

@@ -1,0 +1,108 @@
+import { existsSync } from 'node:fs'
+import { isAbsolute, join } from 'node:path'
+import { app, dialog, type BrowserWindow } from 'electron'
+import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
+import { secretName } from './ai/cloud'
+import { emit } from './events'
+import { logActivity } from './storage/db'
+import { getSecret } from './storage/secrets'
+
+// The agent core inside the desktop app. Jobs are stored in userData\amber-jobs.db and work on the
+// sample project (sample-project/ next to the app, or AMBER_PROJECT). Keys: the ones saved in
+// Settings › AI models first, then .env.
+
+let agent: Agent | null = null
+
+/** The project folder the agent works on. */
+function projectDir(): string {
+  if (process.env.AMBER_PROJECT) return process.env.AMBER_PROJECT
+  return join(app.getAppPath(), 'sample-project')
+}
+
+/** Gemini and Groq keys: saved in Settings first, otherwise from .env (read once at start-up). */
+async function keys(): Promise<{ gemini: string | null; groq: string | null }> {
+  const fromEnv = keysFromEnv()
+  return {
+    gemini: (await getSecret(secretName('gemini'))) ?? fromEnv.gemini ?? null,
+    groq: (await getSecret(secretName('groq'))) ?? fromEnv.groq ?? null,
+  }
+}
+
+/** Creates the agent and carries on with any job that was running when the app closed. */
+export function startJobs(): void {
+  loadDotEnv(app.getAppPath())
+  const log = (line: string): void => logActivity('agent', line)
+  const model: ModelFn = async (messages, tools) => realModel(await keys(), log)(messages, tools)
+  agent = new Agent({
+    dbPath: join(app.getPath('userData'), 'amber-jobs.db'),
+    projectDir: projectDir(),
+    model,
+    log,
+    onUpdate: (jobId) => emit({ type: 'jobs:update', jobId }),
+  })
+  const resumed = agent.resume()
+  if (resumed.length) log(`Resumed ${resumed.length} job(s) after a restart: ${resumed.join(', ')}`)
+}
+
+/** On quit: jobs stop after their current step and stay "running", so they resume next time. */
+export function stopJobs(): void {
+  if (!agent) return
+  agent.requestStop()
+  agent.close()
+  agent = null
+}
+
+function jobs(): Agent {
+  if (!agent) throw new Error('Jobs are not ready yet')
+  return agent
+}
+
+/** The IPC handlers for the Jobs screen, with the same argument checks as the other handlers. */
+export function registerJobHandlers(
+  handle: (channel: string, fn: (...args: unknown[]) => unknown) => void,
+  channels: Record<string, string>,
+  getWindow: () => BrowserWindow | null,
+): void {
+  const text = (value: unknown, name: string, max: number): string => {
+    if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`${name} must be text (at most ${max} characters)`)
+    return value.trim()
+  }
+  const files = (value: unknown): string[] => {
+    if (!Array.isArray(value) || value.length > 5) throw new Error('Attach at most 5 files')
+    return value.map((p) => {
+      // A full path from the file picker, or a path inside the project (the example job's photo).
+      const given = text(p, 'File', 1000)
+      const path = isAbsolute(given) ? given : join(projectDir(), given)
+      if (!existsSync(path)) throw new Error(`${given} does not exist`)
+      return path
+    })
+  }
+
+  handle(channels.jobsList!, () => jobs().listJobs())
+  handle(channels.jobsGet!, (id) => jobs().getJob(text(id, 'Job id', 100)))
+  handle(channels.jobsStart!, (goal, attachments) => {
+    const job = jobs().startJob(text(goal, 'Job', 4000), files(attachments ?? []))
+    return { id: job.id, goal: job.goal, status: job.status, created_at: job.createdAt, updated_at: job.updatedAt }
+  })
+  handle(channels.jobsDecide!, (approvalId, approve) => {
+    if (typeof approvalId !== 'number' || !Number.isInteger(approvalId)) throw new Error('Approval id must be a whole number')
+    if (typeof approve !== 'boolean') throw new Error('Approve must be true or false')
+    return jobs().decide(approvalId, approve)
+  })
+  handle(channels.jobsAnswer!, (jobId, answer) => jobs().answer(text(jobId, 'Job id', 100), text(answer, 'Answer', 4000)))
+  handle(channels.jobsNextDay!, () => jobs().advanceDay())
+  handle(channels.jobsToday!, () => jobs().today())
+  handle(channels.jobsSpecialists!, () => jobs().listSpecialists())
+  handle(channels.jobsMemory!, () => jobs().getMemory())
+  handle(channels.jobsPickFile!, async () => {
+    const window = getWindow()
+    const options = {
+      title: 'Attach a site photo or document',
+      defaultPath: join(projectDir(), 'photos'),
+      properties: ['openFile' as const],
+      filters: [{ name: 'Photos and documents', extensions: ['png', 'jpg', 'jpeg', 'webp', 'pdf', 'docx', 'xlsx', 'csv', 'txt'] }],
+    }
+    const result = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
+    return result.canceled ? null : (result.filePaths[0] ?? null)
+  })
+}

@@ -1,0 +1,9 @@
+{
+  "id": "msg-001",
+  "date": "2026-11-24",
+  "from": "submittals@kestrel.example.com",
+  "to": "site-team@project-alpha.example.com",
+  "subject": "ATS-01 transfer switches - resubmission planned",
+  "body": "Hello team,\n\nWe have your Revise and Resubmit comments on S-012 (ATS-01). We will resubmit within two weeks.\n\nRegards,\nSubmittals engineer, Kestrel Switchgear Pvt Ltd",
+  "attachments": []
+}

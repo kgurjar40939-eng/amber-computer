@@ -1,0 +1,247 @@
+# Amber Computer
+
+**A general-purpose agent for construction project teams.** You hand Amber a job in plain English, the way you'd hand it to a colleague: "Chase every submittal more than a week late and tell me which ones put the schedule at risk". Amber:
+
+- plans the steps;
+- pulls what it needs from the project's records, mailbox, documents, photos and schedule;
+- calls a specialist only when a step needs one;
+- asks a human before anything it can't undo;
+- carries the job through over several simulated days.
+
+Every answer comes back as JSON, with the file, location and exact quote it came from and a confidence score.
+
+It's built for a **project engineer or project manager**: the person who chases vendors, checks submittals against the spec, receives deliveries and keeps the schedule honest.
+
+- **Hackathon:** Kaya AI, Track 01, Amber General Intelligence ("Amber Computer"), challenges 1.1, 1.2 and 1.3, **Students** division
+- **Team:** Kartik Gurjar (Prestige Institute of Management and Research, Gwalior) and Shlok Malik (assistant developer)
+- **Demo video plan:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · **Devpost text:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
+
+---
+
+## What it does, in one run
+
+The four demo jobs below run end to end with the real model (`npm run demo:check`). The full log is in [docs/demo-check-output.txt](docs/demo-check-output.txt) and the numbers are in [docs/demo-check-results.json](docs/demo-check-results.json).
+
+1. **"Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk."**
+   - Finds the four late submittals and asks approval for four emails (one per vendor). Over simulated days 2–5 it:
+     - survives a file-server outage (retried once);
+     - reads late replies and updates the log;
+     - notices a slipped delivery date;
+     - doesn't mark a submittal "received" when the vendor's email claims an attachment that isn't there (code also refuses that update).
+   - Reports CH-01 and GEN-01 as high schedule risk, with what to do about each.
+   - The script stops the agent in the middle of day 3 and starts it again: it carries on with **no repeated step and no second email**.
+2. **"Check whether the switchgear submittal from the vendor meets our spec and tell me what's missing."**
+   - Reads the Word spec and the vendor's PDF clause by clause.
+   - Finds the 50 kA vs 65 kA deviation and the missing witnessed factory test.
+   - Catches that the vendor's later email (tinned copper busbars) **contradicts its own submittal** (aluminium). That goes to a human as a conflict, not a finding.
+3. **"Here's a photo of today's delivery note. Check it against the PO and tell me what to do."** Reads the photo and compares every line with PO-4506. CT-02 is 2 short; the finding cites both the photo and the PO row.
+4. **A job it was never prepared for: "Which purchase orders will arrive after the schedule needs them, and what should we do about each?"**
+   - Same agent, same tools, plus job 1's memory (how fast each vendor replied).
+   - Lists the late POs with actions.
+   - Flags that Tessel's promise for TX-01 is faster than any past delivery, so the PO says on time but history says late. That's a conflict for a human.
+
+## How it works
+
+```
+ Project manager                                      Kaya's "Amber" (or any MCP client)
+ Jobs screen (Electron + React)                       MCP over stdio: src/mcp/server.ts
+        │ IPC: src/main/jobs.ts                                 │
+        └───────────────────────────┬───────────────────────────┘
+                                    ▼
+                  Agent core: src/agent/ (plain TypeScript, no Electron)
+   ┌────────────────────────────────────────────────────────────────────────────┐
+   │ Planner loop (loop.ts): ask the model → run each tool call → save the step │
+   │   model: Gemini (paced to the free limit), Groq as fallback (toolChat.ts)  │
+   │   tools by risk: read │ reversible (old value saved) │ irreversible        │
+   │                       │                              │ → human approval,   │
+   │                       │                              │   runs once         │
+   │   specialists: schedule_risk · lead_time · delivery_check (code) ·         │
+   │                spec_check (AI, quotes checked in code)                     │
+   │   truth checks (truth.ts) → final report JSON                              │
+   └────────────────────────────────────────────────────────────────────────────┘
+          │ SQLite (node:sqlite): jobs · actions · approvals · project_memory
+          │ sample-project/: CSV records · Word/PDF specs · photos · inbox/outbox
+          │                  events (simulated days) · clock
+```
+
+**Planner loop.**
+- The agent sets a plan first; the screen shows each step and who handles it.
+- Each step, it asks the model and runs every tool call. The job, its conversation and the action-log entry are saved **in one transaction per step**.
+- A job stops when it finishes, has to wait, or reaches 30 steps in one run.
+- When the app or the MCP server starts, any job left "running" continues from its saved conversation. A tool call that already has a saved result is never run again.
+
+**Tools by risk** (`src/agent/tools/`):
+
+| Risk | Tools | What happens |
+|---|---|---|
+| read | `list_files`, `read_document`, `search_documents`, `query_csv`, `read_inbox`, `read_photo`, `find_item`, `recall`, `get_today` | Run on their own. A transient failure is retried once and logged as `retry` |
+| reversible | `update_submittal_log`, `save_draft_email`, `remember` | Run on their own and save the old value so they can be undone |
+| irreversible | `send_email` (writes to `outbox/`), `place_order` | Create an approval, and the job waits. Once approved, the action runs **exactly once**, guarded by an idempotency key (job + tool + recipient or item) and a UNIQUE column in SQLite |
+| control | `set_plan`, `update_plan`, `call_specialist`, `ask_human`, `wait_for`, `finish` | Steer the job |
+
+**Specialists** (`src/agent/specialists/registry.ts`). Each takes JSON in and gives JSON out, with sources and a confidence score. Every call is logged as kind `specialist`, together with how its output was checked.
+
+| Specialist | Kind | Input | Output |
+|---|---|---|---|
+| `schedule_risk` | plain code | `item_tags` | Per item: PO promise, activity and need date (linked with `find_item`), float, days late, risk, lead-time range, confidence, CSV rows used |
+| `lead_time` | plain code | `item_type`, optional `vendor`, `item_tag`, `order_date` | A range (earliest, likely, latest) from past orders, how many orders it's based on, lower confidence when there are few. A promise faster than any past order becomes a conflict |
+| `spec_check` | AI | `spec`, `documents`, optional `clauses` | Each clause marked complies, deviates or missing, with quotes and locations on both sides. Code checks every quote and also checks the vendor's later emails about the same item. Documents that disagree on a clause become a conflict |
+| `delivery_check` | plain code | `po_number`, `read_photo_action_id` | Matched, short, extra and unreadable lines, with the photo line and the PO row as sources |
+
+**Approvals.** Irreversible actions appear on the Jobs screen (and in `get_job`) showing exactly what will be sent, with Approve and Reject buttons. A rejected action is never retried.
+
+**Simulated days.** `advanceDay()` (the **Next day** button, or the MCP `advance_day` tool):
+- moves `clock.json` forward a day;
+- applies that day's events: new emails, a changed date, a one-time tool failure;
+- wakes the jobs that were waiting.
+
+A woken job gets its own saved record: its plan, the emails it sent, its log edits and what it was waiting for. So it never chases the same vendor twice.
+
+**Project memory.** Facts that matter for later jobs, each with a source (file and location, or job and action). A fact without a source is refused.
+- The agent saves facts with `remember`.
+- When a job finishes, code also records how many days each vendor it emailed took to reply.
+
+At the start of each job the relevant facts are given to the model, marked as "from memory". The report lists `memory_used` and `memory_added`.
+
+**Reading documents.** The document reader lives in [`src/shared/documentReader.ts`](src/shared/documentReader.ts) and runs both in the window and in plain Node: Word (by section), PDF (by page, via pdf.js), Excel (sheet and rows), CSV (rows) and text (lines). Emails show as messages. Passage search uses BM25 ranking. Photos are read by the vision model (`read_photo`); anything unreadable is marked unreadable, never guessed.
+
+**Record linking.** The schedule names items its own way ("Standby diesel genset" for GEN-01). `find_item` links them by tag, exact id, or name. Names are compared word by word after mapping common construction synonyms (genset = generator, switchboard = switchgear, busway = busduct). Every match says how it was found, and a weak match is labelled "possible".
+
+**Truth checks, in code** ([`src/agent/truth.ts`](src/agent/truth.ts)):
+- **Quotes must be real.** Every finding needs sources `{file, location, quote}`, and code checks the quote is in that file's extracted text. It must be exact, or near-verbatim with every number exactly the same.
+- **Photo findings** must point to the photo and the `read_photo` action that saw the quote.
+- **Unverifiable findings are removed** and handed to a human.
+- **Names must exist.** Item tags, PO numbers, company names and email addresses in the report must exist in the project data, or they're flagged.
+- **Confidence goes down** for a failed check, a near-verbatim quote, or a cited email whose attachment is missing. Below 0.7, a human is asked.
+- **Conflicts go to a human.** Every conflict between sources or specialists becomes a question in `needs_human`.
+
+**Final report JSON:** `job_id, goal, status, summary, findings [{statement, sources, confidence}], actions_taken, specialists_used [{name, step, checked_how}], memory_used, memory_added, at_risk_items, needs_human [{question, why}], conflicts, flags, usage {model, calls, input_tokens, output_tokens, seconds}`.
+
+**The trail.** Every model call, tool call, specialist call, approval, retry and error is a row in `actions`, with time, simulated day, input, output, sources and status. The Jobs screen shows the log live.
+
+## Setup
+
+You need Windows 10/11 and **Node.js 22.13 or newer**, which has the built-in `node:sqlite`. We developed and tested on Node 26.13 and Windows 11.
+
+```powershell
+git clone https://github.com/<you>/amber-computer.git
+cd amber-computer
+npm install
+```
+
+**Free API keys** (no card needed):
+
+1. **Google Gemini:** go to <https://aistudio.google.com/apikey>, sign in, click **Create API key**, and copy it.
+2. **Groq** (fallback): go to <https://console.groq.com/keys>, sign in, click **Create API Key**, and copy it (it's shown once).
+3. Copy `.env.example` to `.env` and paste the keys after the `=` signs. `.env` is in `.gitignore`, so it's never committed. The desktop app uses keys saved in Settings › AI models first, and falls back to `.env`.
+
+```powershell
+copy .env.example .env
+notepad .env
+```
+
+**Run it:**
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the desktop app. Jobs is the home screen |
+| `npm run mcp` | Starts the MCP server on stdio (reads `.env`) |
+| `npm run demo:check` | Resets the sample and runs the four demo jobs with the real model, printing log, report, model, calls, tokens and seconds |
+| `npm run reset-sample` | Puts `sample-project/` back to day 1 and deletes `./amber-jobs.db` |
+| `npm run make-sample` | Rebuilds the whole sample project, including the Word spec, the PDFs and the photo |
+| `npm test` / `npm run typecheck` | 137 unit tests (fake model, no network) and the TypeScript check |
+
+**MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
+
+```json
+{
+  "mcpServers": {
+    "amber-computer": {
+      "command": "node",
+      "args": [
+        "C:/Users/HP/Projects/amber-computer/node_modules/tsx/dist/cli.mjs",
+        "C:/Users/HP/Projects/amber-computer/src/mcp/server.ts"
+      ]
+    }
+  }
+}
+```
+
+**MCP tools.** Every result is JSON.
+- `start_job(goal, attachments?, wait_seconds?)`
+- `get_job(job_id, wait_seconds?)`: status, plan, pending approvals, action log and report
+- `list_jobs()`
+- `approve_action(approval_id, approve, wait_seconds?)`
+- `answer_question(job_id, answer)`: for a job waiting on a human
+- `advance_day(wait_seconds?)`
+- `list_specialists()`
+- `get_memory()`
+
+The server stores jobs in `./amber-jobs.db`, or the path in `AMBER_DB`. Use `AMBER_PROJECT` to point it at another project folder.
+
+Try it with the MCP Inspector in CLI mode:
+
+```powershell
+npx @modelcontextprotocol/inspector --cli node node_modules/tsx/dist/cli.mjs src/mcp/server.ts --method tools/list
+npx @modelcontextprotocol/inspector --cli node node_modules/tsx/dist/cli.mjs src/mcp/server.ts --method tools/call --tool-name start_job --tool-arg "goal=Here's a photo of today's delivery note (photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do." --tool-arg wait_seconds=50
+```
+
+## Models, cost and speed
+
+| Role | Model | Why |
+|---|---|---|
+| Main model (`AMBER_MODEL`) | `gemini-3.5-flash-lite` (Google AI Studio, free tier) | Listed by a free key, reads images, calls tools; about 1 s per step in our tests (`gemini-3.5-flash` took 6–50 s) |
+| Fallback (`AMBER_FALLBACK_MODEL`) | `openai/gpt-oss-120b` (Groq, free tier) | Tool calling. Used on Gemini outages; requests are trimmed to Groq's free 8,000 tokens a minute. It can't read photos, so photo steps stay on Gemini |
+
+Measured in the final `npm run demo:check` run (December 2026, free keys):
+
+| Job | Calls | Input tokens | Output tokens | Model time | Wall time | Paid-key cost |
+|---|---|---|---|---|---|---|
+| 1. Chase late submittals (days 1–5, restart mid-job) | 22 | 254,743 | 3,286 | 45.6 s | 84 s | $0.085 |
+| 2. Switchgear submittal vs spec | 14 | 88,033 | 3,560 | 22 s | 57 s | $0.035 |
+| 3. Delivery-note photo vs PO | 6 | 27,539 | 1,383 | 8.1 s | 12 s | $0.012 |
+| 4. POs late for the schedule (never-built-for job) | 6 | 37,750 | 1,933 | 12.2 s | 46 s | $0.016 |
+| **All four** | **48** | **408,065** | **10,162** | **87.9 s** | **199 s** | **$0.15** |
+
+"Calls" counts every model call, including those inside `read_photo` and `spec_check`. "Model time" is time spent waiting for answers; "wall time" also includes running the tools and pacing under the free limit.
+
+- **Cost on the free tier: Rs 0.** Gemini's free tier allows 15 requests a minute per model, so Amber paces its calls. A waiting step is pacing, not work.
+- **On a paid Gemini key:** Google lists `gemini-3.5-flash-lite` at **$0.30 per million input tokens and $2.50 per million output tokens**. At those prices the four demo jobs together would cost about **$0.15**, and job 1 (five simulated days) about $0.09.
+- Most input tokens are the tool definitions and the job's saved conversation, which are re-sent at every step.
+- The Groq fallback wasn't needed in the measured run; for its paid price see groq.com.
+
+## Sample data
+
+Everything in [`sample-project/`](sample-project/README.md) is **fictional and made by us**. "Project Alpha" is a made-up 20 MW data centre, every company and person is invented, emails use `example.com`, and equipment uses internal tags (SWGR-01) instead of real model numbers. No client or confidential data is used.
+
+The data is written by hand in [`scripts/sample/data.mjs`](scripts/sample/data.mjs):
+
+- Plain Node writes the CSVs, emails and day events.
+- The `docx` package makes the Word spec.
+- Electron prints the PDFs and renders the delivery-note photo from an HTML template.
+
+The sample README explains each file and what happens on each simulated day.
+
+## Limits
+
+- **Simulated world only.** The mailbox, outbox, calendar and events are files in `sample-project/`. No real email is ever sent.
+- **One project at a time** (`AMBER_PROJECT` picks it), with a small model. With a small model the agent sometimes paraphrases; the truth checks catch that, but it can mean more questions for a human than a stronger model would ask.
+- **Free-tier pacing** makes long jobs take a few minutes.
+- **Reading:**
+  - Photos are read by the vision model; it says when something is unreadable, but it can still misread.
+  - Scanned PDFs without a text layer can't be read (pdf.js reads text only).
+- **Older code kept in the project:**
+  - Screens that are hidden from the navigation (notes, Hermes, automation, projects, memory) are still in the code.
+  - The Playwright end-to-end tests in `e2e/` were written before the Jobs screen and haven't been updated for it.
+
+## What we'd build next
+
+- Connect real mailboxes, document stores and schedules through MCP instead of files.
+- Let a person edit a drafted email inside the approval card before approving it.
+- Track vendor reliability over many jobs in memory, and use it in lead-time ranges.
+- Add more specialists (RFIs, change orders, inspection checklists), each with checks in code.
+- Make a signed installer that ships the sample project.
+
+## Credits and licence
+
+Created for the Kaya AI Hackathon by Kartik Gurjar, with Shlok Malik as assistant developer. Open-source components keep their own licences (`resources/THIRD_PARTY_NOTICES.txt`). See [LICENSE](LICENSE).

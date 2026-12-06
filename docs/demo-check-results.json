@@ -1,0 +1,131 @@
+{
+  "ran_at": "2026-12-06T08:14:21.800Z",
+  "results": [
+    {
+      "job_id": "job-01c659ed",
+      "goal": "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.",
+      "status": "done",
+      "actions": 65,
+      "specialists": [
+        "schedule_risk"
+      ],
+      "findings": 3,
+      "needs_human": 1,
+      "conflicts": 0,
+      "memory_used": 0,
+      "memory_added": 4,
+      "usage": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": 22,
+        "input_tokens": 254743,
+        "output_tokens": 3286,
+        "seconds": 45.6
+      },
+      "wall_seconds": 84,
+      "restart": {
+        "stopped_with_status": "running",
+        "actions_before": 47,
+        "emails_before": 4,
+        "emails_after": 4,
+        "duplicate_emails": 0,
+        "repeated_tool_calls": "none: tool calls with a saved result are never run again"
+      }
+    },
+    {
+      "job_id": "job-d678708b",
+      "goal": "Check whether the switchgear submittal from the vendor meets our spec and tell me what is missing.",
+      "status": "done",
+      "actions": 24,
+      "specialists": [
+        "spec_check"
+      ],
+      "findings": 4,
+      "needs_human": 2,
+      "conflicts": 1,
+      "memory_used": 4,
+      "memory_added": 0,
+      "usage": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": 14,
+        "input_tokens": 88033,
+        "output_tokens": 3560,
+        "seconds": 22
+      },
+      "wall_seconds": 57
+    },
+    {
+      "job_id": "job-78f9ac4e",
+      "goal": "Here's a photo of today's delivery note (sample-project/photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do.",
+      "status": "done",
+      "actions": 14,
+      "specialists": [
+        "delivery_check"
+      ],
+      "findings": 3,
+      "needs_human": 0,
+      "conflicts": 0,
+      "memory_used": 4,
+      "memory_added": 0,
+      "usage": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": 6,
+        "input_tokens": 27539,
+        "output_tokens": 1383,
+        "seconds": 8.1
+      },
+      "wall_seconds": 12
+    },
+    {
+      "job_id": "job-11e4afd0",
+      "goal": "Which purchase orders will arrive after the schedule needs them, and what should we do about each?",
+      "status": "done",
+      "actions": 12,
+      "specialists": [
+        "schedule_risk"
+      ],
+      "findings": 4,
+      "needs_human": 1,
+      "conflicts": 1,
+      "memory_used": 4,
+      "memory_added": 0,
+      "usage": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": 6,
+        "input_tokens": 37750,
+        "output_tokens": 1933,
+        "seconds": 12.2
+      },
+      "wall_seconds": 46
+    }
+  ],
+  "memory": [
+    {
+      "id": 1,
+      "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)",
+      "createdByJob": "job-01c659ed",
+      "createdAt": 1796544743613
+    },
+    {
+      "id": 2,
+      "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)",
+      "createdByJob": "job-01c659ed",
+      "createdAt": 1796544743617
+    },
+    {
+      "id": 3,
+      "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)",
+      "createdByJob": "job-01c659ed",
+      "createdAt": 1796544743621
+    },
+    {
+      "id": 4,
+      "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)",
+      "createdByJob": "job-01c659ed",
+      "createdAt": 1796544743624
+    }
+  ]
+}

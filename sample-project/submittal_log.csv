@@ -1,0 +1,13 @@
+id,item_tag,item,spec_section,vendor,required_by,submitted_on,status,last_contact
+S-001,SWGR-01,Main LV switchgear,26 24 13,Kestrel Switchgear Pvt Ltd,2026-11-15,2026-11-28,Under review,2026-11-28
+S-002,CH-01,Air-cooled chillers (2 nos),23 64 16,Nimbus Chillers Ltd,2026-11-10,,Not submitted,2026-11-12
+S-003,GEN-01,Diesel generator 2000 kVA,26 32 13,Halden Power Systems,2026-11-18,,Not submitted,2026-11-17
+S-004,UPS-01,UPS system 4 x 500 kVA,26 33 53,Orion UPS Solutions,2026-11-20,,Not submitted,2026-11-19
+S-005,FIRE-01,Clean agent fire suppression,21 22 00,Vantara Fire Systems,2026-11-22,,Not submitted,2026-11-21
+S-006,BMS-01,Building management system,25 50 00,Corvid Controls,2026-11-27,,Not submitted,2026-11-26
+S-007,TX-01,Transformer 2.5 MVA (2 nos),26 12 19,Tessel Transformers,2026-12-15,,Not submitted,2026-11-20
+S-008,BUS-01,LV busduct,26 25 00,Meridian Busway,2026-11-05,2026-11-03,Approved,2026-11-09
+S-009,CRAH-01,Computer room air handlers (8 nos),23 81 23,Polar Air Systems,2026-12-10,,Not submitted,2026-11-25
+S-010,PDU-01,Power distribution units,26 27 26,Orion UPS Solutions,2026-12-20,,Not submitted,2026-11-19
+S-011,CT-01,Cable tray 300 mm ladder type,26 05 36,Brightline Cables,2026-11-01,2026-10-30,Approved,2026-11-04
+S-012,ATS-01,Automatic transfer switches (2 nos),26 36 23,Kestrel Switchgear Pvt Ltd,2026-11-25,2026-11-24,Revise and resubmit,2026-11-26

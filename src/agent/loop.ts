@@ -1,0 +1,325 @@
+import type { ToolCall } from '../main/ai/toolChat'
+import { isTransient, TransientError, type ToolContext, type ToolDef, type ToolOutput } from './context'
+import type { AgentDb } from './db'
+import type { Project } from './project'
+import { toolByName, toolSpecs } from './tools'
+import { buildReport } from './truth'
+import type { Conflict, Job, ModelFn, ToolMessage } from './types'
+
+// The planner loop. Each step: ask the model, then run every tool call it made. The job and the
+// action log are saved after every step in one transaction, so a restart carries on from the saved
+// conversation: tool calls that already have a result are never run again.
+
+export interface LoopDeps {
+  db: AgentDb
+  project: Project
+  model: ModelFn
+  log(line: string): void
+  /** Called after every saved step (the Jobs screen refreshes). */
+  onUpdate(jobId: string): void
+  /** True when the agent is shutting down: stop after the current step, leave the job "running". */
+  shouldStop(): boolean
+}
+
+const MAX_STEPS_PER_RUN = 30
+const MAX_NUDGES = 2
+const MAX_TOOL_REPLY_CHARS = 9_000
+/** The model sees the newest tool results in full; older ones are shortened to save tokens. */
+const KEEP_FULL_TOOL_RESULTS = 10
+const RETRY_MODEL_AFTER_MS = 20_000
+const OLD_RESULT_CHARS = 400
+
+/**
+ * What the model is sent: the saved conversation with older tool results shortened (the saved
+ * job keeps everything). Long jobs stay inside free-tier token limits; the model can call a tool
+ * again if it needs an old result in full.
+ */
+export function compactForModel(messages: ToolMessage[]): ToolMessage[] {
+  const toolIndexes = messages.flatMap((m, i) => (m.role === 'tool' ? [i] : []))
+  const keep = new Set(toolIndexes.slice(-KEEP_FULL_TOOL_RESULTS))
+  return messages.map((m, i) =>
+    m.role === 'tool' && !keep.has(i) && m.content.length > OLD_RESULT_CHARS
+      ? { ...m, content: `${m.content.slice(0, OLD_RESULT_CHARS)}… (older result shortened; call the tool again if you need it)` }
+      : m,
+  )
+}
+
+/** Tool calls in the last assistant message that have no result yet. */
+export function pendingCalls(messages: ToolMessage[]): ToolCall[] {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!
+    if (m.role !== 'assistant') continue
+    if (!m.tool_calls?.length) return []
+    const answered = new Set(messages.slice(i + 1).flatMap((x) => (x.role === 'tool' ? [x.tool_call_id] : [])))
+    return m.tool_calls.filter((c) => !answered.has(c.id))
+  }
+  return []
+}
+
+const toolReply = (callId: string, value: unknown): ToolMessage => {
+  let content = JSON.stringify(value)
+  if (content.length > MAX_TOOL_REPLY_CHARS) content = `${content.slice(0, MAX_TOOL_REPLY_CHARS)}… (cut; ask for less)`
+  return { role: 'tool', tool_call_id: callId, content }
+}
+
+/** Model use inside a tool, in the shape the report adds up. */
+const usageOf = (out: ToolOutput) =>
+  out.usage ? { model_usage: { model: out.usage.model, calls: out.usage.calls, input_tokens: out.usage.inputTokens, output_tokens: out.usage.outputTokens, seconds: out.usage.seconds } } : {}
+
+function mergeConflicts(job: Job, conflicts: Conflict[] | undefined): void {
+  for (const c of conflicts ?? []) if (!job.conflicts.some((x) => x.detail === c.detail)) job.conflicts.push(c)
+}
+
+export class JobRunner {
+  constructor(private readonly deps: LoopDeps) {}
+
+  private ctx(job: Job): ToolContext {
+    const { db, project, model, log } = this.deps
+    return { job, db, project, model, today: project.today().today, log }
+  }
+
+  /** Saves a tool result and its action-log entry together. */
+  private answer(job: Job, call: ToolCall, value: unknown, action: Parameters<AgentDb['addAction']>[0] | null): void {
+    const { db } = this.deps
+    db.transaction(() => {
+      const saved = action ? db.addAction(action) : null
+      job.messages.push(toolReply(call.id, saved ? { action_id: saved.id, ...(value as object) } : value))
+      db.saveJob(job)
+    })
+    this.deps.onUpdate(job.id)
+  }
+
+  /** Runs a job until it finishes, has to wait, or the step limit is reached. */
+  async run(jobId: string): Promise<void> {
+    const { db, model, log } = this.deps
+    let steps = 0
+    let nudges = 0
+    for (;;) {
+      if (this.deps.shouldStop()) return
+      const job = db.getJob(jobId)
+      if (!job || job.status !== 'running') return
+
+      const pending = pendingCalls(job.messages)
+      if (pending.length > 0) {
+        await this.runCalls(jobId, pending)
+        continue
+      }
+
+      if (steps >= MAX_STEPS_PER_RUN) {
+        job.status = 'waiting_human'
+        job.waiting = { question: `I have taken ${MAX_STEPS_PER_RUN} steps in this run. Should I continue?`, why: 'Step limit per run' }
+        db.saveJob(job)
+        this.deps.onUpdate(jobId)
+        return
+      }
+
+      let result
+      try {
+        try {
+          result = await model(compactForModel(job.messages), toolSpecs())
+        } catch (first) {
+          // Both models busy or rate-limited: wait once, logged as a retry, before asking a human.
+          if (!(first instanceof Error) || !/429|quota|rate limit|did not answer|Could not reach|problems/i.test(first.message)) throw first
+          db.addAction({ jobId, kind: 'retry', name: 'model', output: { error: first.message.slice(0, 300), retrying_in_seconds: RETRY_MODEL_AFTER_MS / 1000 }, status: 'failed', day: this.deps.project.today().today })
+          this.deps.onUpdate(jobId)
+          log(`model busy (${first.message.slice(0, 80)}); retrying in ${RETRY_MODEL_AFTER_MS / 1000} s`)
+          await new Promise((r) => setTimeout(r, RETRY_MODEL_AFTER_MS))
+          result = await model(compactForModel(job.messages), toolSpecs())
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        log(`model failed: ${message}`)
+        db.transaction(() => {
+          db.addAction({ jobId, kind: 'error', name: 'model', output: { error: message }, status: 'failed', day: this.deps.project.today().today })
+          job.status = 'waiting_human'
+          job.waiting = { question: `The AI model could not be reached (${message}). Answer anything to try again.`, why: 'Model error' }
+          db.saveJob(job)
+        })
+        this.deps.onUpdate(jobId)
+        return
+      }
+      steps += 1
+      const calls = result.message.tool_calls ?? []
+      db.transaction(() => {
+        db.addAction({
+          jobId,
+          kind: 'model',
+          name: `${result.model} (${result.provider})`,
+          input: { messages: job.messages.length },
+          output: {
+            text: (result.message.content ?? '').slice(0, 600),
+            tool_calls: calls.map((c) => `${c.function.name}(${c.function.arguments.slice(0, 160)})`),
+            usage: { model: result.model, calls: 1, input_tokens: result.usage.inputTokens, output_tokens: result.usage.outputTokens, seconds: Math.round(result.seconds * 10) / 10 },
+          },
+          status: 'done',
+          day: this.deps.project.today().today,
+        })
+        job.messages.push(result.message)
+        db.saveJob(job)
+      })
+      this.deps.onUpdate(jobId)
+
+      if (calls.length === 0) {
+        nudges += 1
+        if (nudges > MAX_NUDGES) {
+          // The model keeps answering in plain text: close the job with what it said.
+          job.report = await buildReport(this.ctx(job), { summary: result.message.content ?? '', findings: [] })
+          job.status = 'done'
+          db.saveJob(job)
+          this.deps.onUpdate(jobId)
+          return
+        }
+        job.messages.push({ role: 'user', content: 'Please continue with tool calls. When the job is complete, call finish with the report.' })
+        db.saveJob(job)
+      }
+    }
+  }
+
+  /** Runs the open tool calls in order. Irreversible ones without approval wait for a human. */
+  private async runCalls(jobId: string, calls: ToolCall[]): Promise<void> {
+    const { db } = this.deps
+    for (const call of calls) {
+      if (this.deps.shouldStop()) return
+      const job = db.getJob(jobId)!
+      if (job.status === 'done') {
+        this.answer(job, call, { skipped: 'the job was already finished' }, null)
+        continue
+      }
+      if (job.status !== 'running') return // waiting: the rest runs when the job wakes up
+      await this.runCall(job, call)
+    }
+    const job = db.getJob(jobId)!
+    const waiting = pendingCalls(job.messages).some((c) => db.approvalForCall(jobId, c.id)?.status === 'pending')
+    if (job.status === 'running' && waiting) {
+      job.status = 'waiting_approval'
+      db.saveJob(job)
+      this.deps.onUpdate(jobId)
+    }
+  }
+
+  private async runCall(job: Job, call: ToolCall): Promise<void> {
+    const day = this.deps.project.today().today
+    let args: Record<string, unknown>
+    try {
+      args = JSON.parse(call.function.arguments || '{}') as Record<string, unknown>
+    } catch {
+      return this.answer(job, call, { error: 'The arguments were not valid JSON' }, { jobId: job.id, kind: 'error', name: call.function.name, input: call.function.arguments, output: { error: 'invalid JSON' }, status: 'failed', day })
+    }
+    const tool = toolByName(call.function.name)
+    if (!tool) {
+      return this.answer(job, call, { error: `There is no tool called ${call.function.name}` }, { jobId: job.id, kind: 'error', name: call.function.name, input: args, output: { error: 'unknown tool' }, status: 'failed', day })
+    }
+    if (tool.risk === 'irreversible') return this.runIrreversible(job, call, tool, args)
+
+    const outcome = await this.runWithRetry(job, tool, args)
+    if ('error' in outcome) {
+      return this.answer(job, call, { error: outcome.error, note: outcome.retried ? 'This failed twice. Work around it or report it.' : 'Fix the arguments or use another tool.' }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error: outcome.error }, status: 'failed', day })
+    }
+    const out = outcome.out
+    const isSpecialist = Boolean(out.specialist)
+    const action = {
+      jobId: job.id,
+      kind: isSpecialist ? ('specialist' as const) : ('tool' as const),
+      name: out.specialist?.name ?? tool.name,
+      input: isSpecialist ? args.input : args,
+      output: { ...(out.output as object), ...usageOf(out) },
+      sources: out.sources ?? [],
+      status: 'done' as const,
+      day,
+    }
+    mergeConflicts(job, out.conflicts)
+    if (out.pending) {
+      // ask_human: the call stays open until a person answers it.
+      const { db } = this.deps
+      db.transaction(() => {
+        db.addAction(action)
+        job.waiting = { ...(job.waiting ?? {}), tool_call_id: call.id }
+        db.saveJob(job)
+      })
+      this.deps.onUpdate(job.id)
+      return
+    }
+    this.answer(job, call, out.output, action)
+  }
+
+  /** Read, reversible and control tools. A transient failure is retried once, logged as "retry". */
+  private async runWithRetry(job: Job, tool: ToolDef, args: Record<string, unknown>): Promise<{ out: ToolOutput } | { error: string; retried: boolean }> {
+    const { project, db } = this.deps
+    for (let attempt = 1; ; attempt++) {
+      try {
+        // A simulated outage from the day's events: this tool (or any read-only tool) fails once.
+        const state = project.state()
+        const key = state.fail_once[tool.name] ? tool.name : tool.risk === 'read' && state.fail_once.any_read ? 'any_read' : null
+        if (key) {
+          const failure = state.fail_once[key]!
+          delete state.fail_once[key]
+          project.setState(state)
+          throw new TransientError(failure)
+        }
+        return { out: await tool.run(args, this.ctx(job)) }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        if (attempt === 1 && isTransient(error)) {
+          db.addAction({ jobId: job.id, kind: 'retry', name: tool.name, input: args, output: { error: message, retrying: true }, status: 'failed', day: project.today().today })
+          this.deps.log(`${tool.name} failed (${message}); retrying once`)
+          continue
+        }
+        return { error: message, retried: attempt > 1 }
+      }
+    }
+  }
+
+  /** send_email / place_order: a human approves first, and the idempotency key makes it happen once. */
+  private async runIrreversible(job: Job, call: ToolCall, tool: ToolDef, args: Record<string, unknown>): Promise<void> {
+    const { db } = this.deps
+    const day = this.deps.project.today().today
+    const key = tool.idempotencyKey!(args, job.id)
+    const done = db.actionWithKey(key)
+    if (done) {
+      return this.answer(
+        job,
+        call,
+        { already_done: true, original_action_id: done.id, note: 'This was already done earlier in this job and was not repeated.' },
+        { jobId: job.id, kind: 'tool', name: tool.name, input: args, output: { skipped: 'already done', original_action_id: done.id }, status: 'done', day },
+      )
+    }
+    let approval = db.approvalForCall(job.id, call.id)
+    if (!approval) {
+      const twin = db.approvalsFor(job.id).find((a) => a.payload.idempotency_key === key && a.status === 'pending')
+      if (twin) return this.answer(job, call, { duplicate: true, note: `Approval #${twin.id} for the same thing is already waiting; not asked twice.` }, null)
+      try {
+        tool.validate?.(args, this.ctx(job))
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        return this.answer(job, call, { error: message }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error: message }, status: 'failed', day })
+      }
+      db.transaction(() => {
+        approval = db.addApproval(job.id, tool.summary!(args), { tool: tool.name, args, tool_call_id: call.id, idempotency_key: key })
+        const action = db.addAction({ jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: approval.id, asked: tool.summary!(args) }, status: 'pending', day })
+        db.linkApproval(approval.id, action.id)
+        db.saveJob(job)
+      })
+      this.deps.onUpdate(job.id)
+      return
+    }
+    if (approval.status === 'pending') return
+    if (approval.status === 'rejected') {
+      return this.answer(job, call, { rejected: true, note: 'A human rejected this. Do not try it again; mention it in the report.' }, { jobId: job.id, kind: 'approval', name: tool.name, input: args, output: { approval_id: approval.id, decision: 'rejected' }, status: 'rejected', day })
+    }
+    let out: ToolOutput
+    try {
+      out = await tool.run(args, this.ctx(job))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      return this.answer(job, call, { error: message }, { jobId: job.id, kind: 'error', name: tool.name, input: args, output: { error: message }, status: 'failed', day })
+    }
+    try {
+      this.answer(job, call, out.output, { jobId: job.id, kind: 'tool', name: tool.name, input: { ...args, approval_id: approval.id }, output: out.output, sources: out.sources ?? [], status: 'done', idempotencyKey: key, day })
+    } catch (error) {
+      // UNIQUE idempotency key: another run already recorded it. Say so instead of doing it twice.
+      if (!String(error).includes('UNIQUE')) throw error
+      const fresh = db.getJob(job.id)!
+      this.answer(fresh, call, { already_done: true, note: 'This was already done and was not repeated.' }, null)
+    }
+  }
+}

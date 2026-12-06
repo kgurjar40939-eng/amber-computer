@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Amber Computer mark, small sizes">
+  <!-- Same mark with a bolder letter and smaller counter, for tray icons and 16-32 px. -->
+  <rect x="0" y="0" width="256" height="256" rx="48" fill="#F5A524"/>
+  <path fill="#0F1412" fill-rule="evenodd" d="M128 28 L230 228 H180 L162 190 H94 L76 228 H26 Z M114 150 H142 L128 120 Z"/>
+</svg>
