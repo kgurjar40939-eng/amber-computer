@@ -53,6 +53,10 @@ You can also type your own question about the project, for example *"Which vendo
 
 ## Other things to try
 
+- **Live monitor** (menu): press **Start** and watch simulated site deliveries stream in, each checked against its purchase order as it arrives. Flagged ones show the reason and source, and appear in **Audit and Activity** and on the **Overview**. Press **Stop** to pause. Try **Fast**.
+
+- **Load demo data** (bottom left of Command Center): fills every screen at once with a recorded real run on this dataset: nine finished jobs over five simulated days, the emails that were sent, one email waiting in **Approvals**, project memory, and the full audit trail in **Audit and Activity**. Good for a quick look; **Reset sample data** starts again from day 1.
+
 - **Plan first** (instead of Start): Amber makes a plan using read-only tools and waits for **Approve plan and run** before it changes anything.
 - **Options** (sliders icon in the message box): priority, deadline, short summary or table, and "also ask me before changing records".
 - **Attach your own files**: drag a PDF, Word, Excel, CSV or photo onto the message box, or use the paperclip.

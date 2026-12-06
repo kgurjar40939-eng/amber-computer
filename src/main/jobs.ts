@@ -8,6 +8,7 @@ import { attachmentProblem } from '../agent/security'
 import { cleanJobOptions } from '../shared/jobs'
 import { secretName } from './ai/cloud'
 import { emit } from './events'
+import { LiveMonitor } from './live'
 import { logActivity } from './storage/db'
 import { getSecret } from './storage/secrets'
 
@@ -17,6 +18,7 @@ import { getSecret } from './storage/secrets'
 // Settings › AI models first, then .env (next to the code, or in the data folder).
 
 let agent: Agent | null = null
+const live = new LiveMonitor(() => agent)
 
 /** The project folder the agent works on. */
 function projectDir(): string {
@@ -68,6 +70,17 @@ export function stopJobs(): void {
  */
 async function resetSampleProject(): Promise<void> {
   if (process.env.AMBER_PROJECT) throw new Error('Reset works on the built-in sample project only (AMBER_PROJECT is set).')
+  await stopAndClearJobs()
+  if (app.isPackaged) rmSync(join(app.getPath('userData'), 'sample-project'), { recursive: true, force: true })
+  else execFileSync('node', [join(app.getAppPath(), 'scripts', 'reset-sample.mjs')], { cwd: app.getAppPath(), windowsHide: true })
+  startJobs()
+  logActivity('agent', 'Sample project reset to day 1; all jobs deleted')
+  emit({ type: 'jobs:update', jobId: '' })
+}
+
+/** Stops the agent after its current step and deletes the jobs database. */
+async function stopAndClearJobs(): Promise<void> {
+  live.stop()
   const old = agent
   agent = null
   if (old) {
@@ -75,11 +88,29 @@ async function resetSampleProject(): Promise<void> {
     await Promise.race([old.idle(), new Promise((resolve) => setTimeout(resolve, 15_000))])
     old.close()
   }
-  for (const name of ['amber-jobs.db', 'amber-jobs.db-wal', 'amber-jobs.db-shm']) rmSync(join(app.getPath('userData'), name), { force: true })
-  if (app.isPackaged) rmSync(join(app.getPath('userData'), 'sample-project'), { recursive: true, force: true })
-  else execFileSync('node', [join(app.getAppPath(), 'scripts', 'reset-sample.mjs')], { cwd: app.getAppPath(), windowsHide: true })
+  for (const name of DB_FILES) rmSync(join(app.getPath('userData'), name), { force: true })
+}
+const DB_FILES = ['amber-jobs.db', 'amber-jobs.db-wal', 'amber-jobs.db-shm']
+
+/** The recorded demo run: bundled with the installed app, or demo-snapshot/ next to the code. */
+const demoSnapshotDir = (): string => (app.isPackaged ? join(process.resourcesPath, 'demo-snapshot') : join(app.getAppPath(), 'demo-snapshot'))
+
+/**
+ * Replaces all jobs and the sample project with a recorded real run (npm run make-demo-snapshot):
+ * nine finished jobs over five simulated days, one email waiting for approval, project memory and
+ * the full audit log, so every screen has real data to show.
+ */
+async function loadDemoData(): Promise<void> {
+  if (process.env.AMBER_PROJECT) throw new Error('Demo data works on the built-in sample project only (AMBER_PROJECT is set).')
+  const snapshot = demoSnapshotDir()
+  if (!existsSync(join(snapshot, 'amber-jobs.db'))) throw new Error('This build does not include the demo data.')
+  await stopAndClearJobs()
+  for (const name of DB_FILES) if (existsSync(join(snapshot, name))) cpSync(join(snapshot, name), join(app.getPath('userData'), name))
+  const project = app.isPackaged ? join(app.getPath('userData'), 'sample-project') : join(app.getAppPath(), 'sample-project')
+  rmSync(project, { recursive: true, force: true })
+  cpSync(join(snapshot, 'sample-project'), project, { recursive: true })
   startJobs()
-  logActivity('agent', 'Sample project reset to day 1; all jobs deleted')
+  logActivity('agent', 'Loaded the demo data (a recorded real run)')
   emit({ type: 'jobs:update', jobId: '' })
 }
 
@@ -169,6 +200,26 @@ export function registerJobHandlers(
     await resetSampleProject()
     return true
   })
+  handle(channels.jobsLoadDemo!, async () => {
+    const window = getWindow()
+    const options = {
+      type: 'question' as const,
+      buttons: ['Load demo data', 'Cancel'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Load the demo data',
+      message: 'Fill Amber with a finished real run?',
+      detail: 'Your current jobs are replaced by a recorded run on the sample project: nine finished jobs over five simulated days (emails sent, vendor replies, reports with sources), one email waiting for your approval, project memory and the full audit log. Reset sample data starts again from day 1.',
+    }
+    const answer = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options)
+    if (answer.response !== 0) return false
+    await loadDemoData()
+    return true
+  })
+  handle(channels.liveStart!, (speed) => live.start(speed === 'slow' || speed === 'fast' ? speed : 'normal'))
+  handle(channels.liveStop!, () => live.stop())
+  handle(channels.liveRestart!, () => live.restart())
+  handle(channels.liveStatus!, () => live.get())
   handle(channels.jobsOpenProject!, async () => {
     const error = await shell.openPath(projectDir())
     if (error) throw new Error(`Could not open the sample data folder: ${error}`)

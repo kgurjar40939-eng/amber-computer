@@ -1,9 +1,10 @@
 // Contracts shared by the main process, the preload script and the renderer.
-import type { AuditView, DayResult, JobOptions, JobSummary, JobView, MemoryFact, Overview, PendingApproval, SpecialistInfo } from './jobs'
+import type { AuditView, DayResult, JobOptions, JobSummary, JobView, LiveStatus, MemoryFact, Overview, PendingApproval, SpecialistInfo } from './jobs'
 
 export type ScreenId =
   | 'jobs'
   | 'overview'
+  | 'live'
   | 'approvals'
   | 'audit'
   | 'chat'
@@ -600,6 +601,8 @@ export type AmberEvent =
   | { type: 'files:summary'; path: string; done: number; total: number; partial: string | null }
   /** A job changed (a step was saved, it finished or it is waiting). The Jobs screen reloads it. */
   | { type: 'jobs:update'; jobId: string }
+  /** The live monitor checked a delivery, or was started or stopped. */
+  | { type: 'live:update'; status: LiveStatus }
 
 // ---------------------------------------------------------------- The renderer's API
 
@@ -639,6 +642,15 @@ export interface AmberApi {
     resetSample(): Promise<boolean>
     /** Opens the sample project's folder (the test dataset) in File Explorer. */
     openProject(): Promise<void>
+    /** Asks, then replaces all jobs with a recorded real run (demo data). False if cancelled. */
+    loadDemo(): Promise<boolean>
+  }
+  /** The live monitor of simulated site deliveries. */
+  live: {
+    start(speed?: LiveStatus['speed']): Promise<LiveStatus>
+    stop(): Promise<LiveStatus>
+    restart(): Promise<LiveStatus>
+    status(): Promise<LiveStatus>
   }
   app: {
     info(): Promise<AppInfo>
@@ -984,6 +996,11 @@ export const IPC = {
   jobsExport: 'jobs:export',
   jobsResetSample: 'jobs:resetSample',
   jobsOpenProject: 'jobs:openProject',
+  jobsLoadDemo: 'jobs:loadDemo',
+  liveStart: 'live:start',
+  liveStop: 'live:stop',
+  liveRestart: 'live:restart',
+  liveStatus: 'live:status',
   event: 'amber:event',
 } as const
 

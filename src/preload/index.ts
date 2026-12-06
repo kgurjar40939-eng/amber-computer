@@ -27,6 +27,13 @@ const api: AmberApi = {
     exportJob: (jobId, format) => invoke(IPC.jobsExport, jobId, format),
     resetSample: () => invoke(IPC.jobsResetSample),
     openProject: () => invoke(IPC.jobsOpenProject),
+    loadDemo: () => invoke(IPC.jobsLoadDemo),
+  },
+  live: {
+    start: (speed) => invoke(IPC.liveStart, speed),
+    stop: () => invoke(IPC.liveStop),
+    restart: () => invoke(IPC.liveRestart),
+    status: () => invoke(IPC.liveStatus),
   },
   app: {
     info: () => invoke(IPC.appInfo),

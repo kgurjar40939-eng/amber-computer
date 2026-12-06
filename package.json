@@ -20,6 +20,8 @@
     "make-sample": "electron scripts/make-sample.mjs",
     "reset-sample": "node scripts/reset-sample.mjs",
     "make-dataset": "node scripts/make-dataset.mjs",
+    "make-demo-snapshot": "tsx scripts/make-demo-snapshot.mts",
+    "make-live-dataset": "tsx scripts/make-live-dataset.mts",
     "mcp": "tsx src/mcp/server.ts",
     "demo:check": "tsx scripts/demo-check.mts",
     "make-guide": "electron scripts/make-guide.mjs"

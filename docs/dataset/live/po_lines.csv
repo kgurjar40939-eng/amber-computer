@@ -1,0 +1,241 @@
+po_number,line,item,unit,quantity,vendor,promised
+PO-5001,1,Control cable 12C x 1.5 sq mm,m,2425,Brightline Cables,2027-03-25
+PO-5001,2,Cable tray 300 mm ladder,pcs,488,Brightline Cables,2027-03-25
+PO-5002,1,PVC conduit 25 mm,pcs,2087,Ironfield Steel,2027-05-02
+PO-5002,2,Rebar 16 mm,t,87,Ironfield Steel,2027-05-02
+PO-5003,1,Ready-mix concrete M30,m3,833,Ashgrove Concrete,2027-05-17
+PO-5003,2,"Cement OPC 53, 50 kg bags",bags,6348,Ashgrove Concrete,2027-05-17
+PO-5004,1,Blockwork 200 mm,pcs,11332,Northbay Building Supplies,2026-12-20
+PO-5004,2,Gypsum board 12.5 mm,m2,5822,Northbay Building Supplies,2026-12-20
+PO-5005,1,Raised floor panel 600 x 600,pcs,1905,Lumen Electricals,2027-03-10
+PO-5005,2,Raised floor pedestal,pcs,4349,Lumen Electricals,2027-03-10
+PO-5006,1,LED light fitting 40 W,pcs,861,Polar Air Systems,2027-02-25
+PO-5006,2,Cable gland 32 mm,pcs,5968,Polar Air Systems,2027-02-25
+PO-5007,1,Earthing strip 25 x 3 mm,m,803,Vantara Fire Systems,2027-04-19
+PO-5007,2,Chilled water pipe DN150,m,577,Vantara Fire Systems,2027-04-19
+PO-5008,1,Server rack 42U,pcs,281,Corvid Controls,2027-02-12
+PO-5008,2,Fire alarm smoke detector,pcs,1046,Corvid Controls,2027-02-12
+PO-5009,1,Fire sealant cartridge,pcs,658,Meridian Busway,2027-07-15
+PO-5009,2,CCTV dome camera,pcs,125,Meridian Busway,2027-07-15
+PO-5010,1,Access control reader,pcs,110,Stonecrest Interiors,2027-02-12
+PO-5010,2,Anchor bolt M16,pcs,6293,Stonecrest Interiors,2027-02-12
+PO-5011,1,Epoxy floor paint,l,2685,Rackline Data Systems,2027-05-12
+PO-5011,2,Ceiling tile 600 x 600,pcs,2083,Rackline Data Systems,2027-05-12
+PO-5012,1,Power cable 4C x 240 sq mm,m,1393,Kestrel Switchgear Pvt Ltd,2027-07-10
+PO-5012,2,Control cable 12C x 1.5 sq mm,m,1622,Kestrel Switchgear Pvt Ltd,2027-07-10
+PO-5013,1,Cable tray 300 mm ladder,pcs,535,Brightline Cables,2027-02-26
+PO-5013,2,PVC conduit 25 mm,pcs,3974,Brightline Cables,2027-02-26
+PO-5014,1,Rebar 16 mm,t,176,Ironfield Steel,2027-03-11
+PO-5014,2,Ready-mix concrete M30,m3,753,Ironfield Steel,2027-03-11
+PO-5015,1,Blockwork 200 mm,pcs,17302,Ashgrove Concrete,2027-05-04
+PO-5015,2,Gypsum board 12.5 mm,m2,2762,Ashgrove Concrete,2027-05-04
+PO-5016,1,Raised floor panel 600 x 600,pcs,2115,Northbay Building Supplies,2027-07-27
+PO-5016,2,Raised floor pedestal,pcs,9386,Northbay Building Supplies,2027-07-27
+PO-5017,1,LED light fitting 40 W,pcs,736,Lumen Electricals,2027-06-20
+PO-5017,2,Cable gland 32 mm,pcs,4169,Lumen Electricals,2027-06-20
+PO-5018,1,Earthing strip 25 x 3 mm,m,2362,Polar Air Systems,2027-01-20
+PO-5018,2,Chilled water pipe DN150,m,902,Polar Air Systems,2027-01-20
+PO-5019,1,Pipe insulation 50 mm,m2,1585,Vantara Fire Systems,2027-06-29
+PO-5019,2,Server rack 42U,pcs,242,Vantara Fire Systems,2027-06-29
+PO-5020,1,Fire alarm smoke detector,pcs,721,Corvid Controls,2027-03-27
+PO-5020,2,Fire sealant cartridge,pcs,670,Corvid Controls,2027-03-27
+PO-5021,1,CCTV dome camera,pcs,172,Meridian Busway,2027-06-05
+PO-5021,2,Access control reader,pcs,141,Meridian Busway,2027-06-05
+PO-5022,1,Epoxy floor paint,l,1747,Stonecrest Interiors,2027-07-21
+PO-5022,2,Ceiling tile 600 x 600,pcs,1334,Stonecrest Interiors,2027-07-21
+PO-5023,1,Power cable 4C x 240 sq mm,m,1392,Rackline Data Systems,2027-01-21
+PO-5023,2,Control cable 12C x 1.5 sq mm,m,4355,Rackline Data Systems,2027-01-21
+PO-5024,1,Cable tray 300 mm ladder,pcs,283,Kestrel Switchgear Pvt Ltd,2027-07-12
+PO-5024,2,PVC conduit 25 mm,pcs,2145,Kestrel Switchgear Pvt Ltd,2027-07-12
+PO-5025,1,Rebar 16 mm,t,131,Brightline Cables,2027-04-01
+PO-5025,2,Ready-mix concrete M30,m3,504,Brightline Cables,2027-04-01
+PO-5026,1,"Cement OPC 53, 50 kg bags",bags,11192,Ironfield Steel,2027-07-17
+PO-5026,2,Blockwork 200 mm,pcs,10318,Ironfield Steel,2027-07-17
+PO-5027,1,Gypsum board 12.5 mm,m2,5820,Ashgrove Concrete,2027-07-21
+PO-5027,2,Raised floor panel 600 x 600,pcs,4293,Ashgrove Concrete,2027-07-21
+PO-5028,1,Raised floor pedestal,pcs,7028,Northbay Building Supplies,2027-02-02
+PO-5028,2,LED light fitting 40 W,pcs,999,Northbay Building Supplies,2027-02-02
+PO-5029,1,Earthing strip 25 x 3 mm,m,2258,Lumen Electricals,2026-12-15
+PO-5029,2,Chilled water pipe DN150,m,1120,Lumen Electricals,2026-12-15
+PO-5030,1,Pipe insulation 50 mm,m2,1615,Polar Air Systems,2027-07-20
+PO-5030,2,Server rack 42U,pcs,116,Polar Air Systems,2027-07-20
+PO-5031,1,Fire alarm smoke detector,pcs,1034,Vantara Fire Systems,2027-07-18
+PO-5031,2,Fire sealant cartridge,pcs,507,Vantara Fire Systems,2027-07-18
+PO-5032,1,CCTV dome camera,pcs,80,Corvid Controls,2027-03-27
+PO-5032,2,Access control reader,pcs,89,Corvid Controls,2027-03-27
+PO-5033,1,Anchor bolt M16,pcs,11323,Meridian Busway,2027-06-19
+PO-5033,2,Epoxy floor paint,l,2114,Meridian Busway,2027-06-19
+PO-5034,1,Ceiling tile 600 x 600,pcs,1553,Stonecrest Interiors,2027-01-24
+PO-5034,2,Power cable 4C x 240 sq mm,m,2392,Stonecrest Interiors,2027-01-24
+PO-5035,1,Control cable 12C x 1.5 sq mm,m,4027,Rackline Data Systems,2027-07-27
+PO-5035,2,Cable tray 300 mm ladder,pcs,304,Rackline Data Systems,2027-07-27
+PO-5036,1,Rebar 16 mm,t,145,Kestrel Switchgear Pvt Ltd,2027-02-22
+PO-5036,2,Ready-mix concrete M30,m3,868,Kestrel Switchgear Pvt Ltd,2027-02-22
+PO-5037,1,"Cement OPC 53, 50 kg bags",bags,8818,Brightline Cables,2027-01-24
+PO-5037,2,Blockwork 200 mm,pcs,28741,Brightline Cables,2027-01-24
+PO-5038,1,Gypsum board 12.5 mm,m2,5470,Ironfield Steel,2026-12-22
+PO-5038,2,Raised floor panel 600 x 600,pcs,1956,Ironfield Steel,2026-12-22
+PO-5039,1,Raised floor pedestal,pcs,7073,Ashgrove Concrete,2027-05-04
+PO-5039,2,LED light fitting 40 W,pcs,668,Ashgrove Concrete,2027-05-04
+PO-5040,1,Cable gland 32 mm,pcs,3446,Northbay Building Supplies,2027-02-01
+PO-5040,2,Earthing strip 25 x 3 mm,m,1061,Northbay Building Supplies,2027-02-01
+PO-5041,1,Chilled water pipe DN150,m,710,Lumen Electricals,2027-07-06
+PO-5041,2,Pipe insulation 50 mm,m2,698,Lumen Electricals,2027-07-06
+PO-5042,1,Server rack 42U,pcs,190,Polar Air Systems,2027-03-12
+PO-5042,2,Fire alarm smoke detector,pcs,1017,Polar Air Systems,2027-03-12
+PO-5043,1,CCTV dome camera,pcs,182,Vantara Fire Systems,2027-06-21
+PO-5043,2,Access control reader,pcs,150,Vantara Fire Systems,2027-06-21
+PO-5044,1,Anchor bolt M16,pcs,5993,Corvid Controls,2027-03-04
+PO-5044,2,Epoxy floor paint,l,1950,Corvid Controls,2027-03-04
+PO-5045,1,Ceiling tile 600 x 600,pcs,1443,Meridian Busway,2027-02-01
+PO-5045,2,Power cable 4C x 240 sq mm,m,1448,Meridian Busway,2027-02-01
+PO-5046,1,Control cable 12C x 1.5 sq mm,m,1915,Stonecrest Interiors,2027-07-19
+PO-5046,2,Cable tray 300 mm ladder,pcs,552,Stonecrest Interiors,2027-07-19
+PO-5047,1,PVC conduit 25 mm,pcs,1948,Rackline Data Systems,2027-07-25
+PO-5047,2,Rebar 16 mm,t,80,Rackline Data Systems,2027-07-25
+PO-5048,1,Ready-mix concrete M30,m3,522,Kestrel Switchgear Pvt Ltd,2027-01-21
+PO-5048,2,"Cement OPC 53, 50 kg bags",bags,11242,Kestrel Switchgear Pvt Ltd,2027-01-21
+PO-5049,1,Blockwork 200 mm,pcs,15607,Brightline Cables,2026-12-31
+PO-5049,2,Gypsum board 12.5 mm,m2,2808,Brightline Cables,2026-12-31
+PO-5050,1,Raised floor pedestal,pcs,6901,Ironfield Steel,2027-04-25
+PO-5050,2,LED light fitting 40 W,pcs,1418,Ironfield Steel,2027-04-25
+PO-5051,1,Cable gland 32 mm,pcs,4258,Ashgrove Concrete,2027-03-04
+PO-5051,2,Earthing strip 25 x 3 mm,m,1729,Ashgrove Concrete,2027-03-04
+PO-5052,1,Chilled water pipe DN150,m,1128,Northbay Building Supplies,2027-05-13
+PO-5052,2,Pipe insulation 50 mm,m2,1260,Northbay Building Supplies,2027-05-13
+PO-5053,1,Server rack 42U,pcs,254,Lumen Electricals,2027-03-14
+PO-5053,2,Fire alarm smoke detector,pcs,898,Lumen Electricals,2027-03-14
+PO-5054,1,Fire sealant cartridge,pcs,435,Polar Air Systems,2027-01-10
+PO-5054,2,CCTV dome camera,pcs,148,Polar Air Systems,2027-01-10
+PO-5055,1,Access control reader,pcs,75,Vantara Fire Systems,2027-03-18
+PO-5055,2,Anchor bolt M16,pcs,5349,Vantara Fire Systems,2027-03-18
+PO-5056,1,Epoxy floor paint,l,1141,Corvid Controls,2027-02-28
+PO-5056,2,Ceiling tile 600 x 600,pcs,2466,Corvid Controls,2027-02-28
+PO-5057,1,Control cable 12C x 1.5 sq mm,m,2013,Meridian Busway,2027-03-26
+PO-5057,2,Cable tray 300 mm ladder,pcs,302,Meridian Busway,2027-03-26
+PO-5058,1,PVC conduit 25 mm,pcs,3772,Stonecrest Interiors,2027-02-09
+PO-5058,2,Rebar 16 mm,t,143,Stonecrest Interiors,2027-02-09
+PO-5059,1,Ready-mix concrete M30,m3,389,Rackline Data Systems,2027-02-21
+PO-5059,2,"Cement OPC 53, 50 kg bags",bags,5746,Rackline Data Systems,2027-02-21
+PO-5060,1,Blockwork 200 mm,pcs,28714,Kestrel Switchgear Pvt Ltd,2027-06-29
+PO-5060,2,Gypsum board 12.5 mm,m2,7209,Kestrel Switchgear Pvt Ltd,2027-06-29
+PO-5061,1,Raised floor panel 600 x 600,pcs,2076,Brightline Cables,2027-05-23
+PO-5061,2,Raised floor pedestal,pcs,5051,Brightline Cables,2027-05-23
+PO-5062,1,LED light fitting 40 W,pcs,1416,Ironfield Steel,2027-03-11
+PO-5062,2,Cable gland 32 mm,pcs,4456,Ironfield Steel,2027-03-11
+PO-5063,1,Earthing strip 25 x 3 mm,m,2339,Ashgrove Concrete,2027-02-20
+PO-5063,2,Chilled water pipe DN150,m,812,Ashgrove Concrete,2027-02-20
+PO-5064,1,Server rack 42U,pcs,224,Northbay Building Supplies,2027-03-20
+PO-5064,2,Fire alarm smoke detector,pcs,926,Northbay Building Supplies,2027-03-20
+PO-5065,1,Fire sealant cartridge,pcs,361,Lumen Electricals,2027-06-03
+PO-5065,2,CCTV dome camera,pcs,236,Lumen Electricals,2027-06-03
+PO-5066,1,Access control reader,pcs,72,Polar Air Systems,2027-01-14
+PO-5066,2,Anchor bolt M16,pcs,6738,Polar Air Systems,2027-01-14
+PO-5067,1,Epoxy floor paint,l,1260,Vantara Fire Systems,2027-01-05
+PO-5067,2,Ceiling tile 600 x 600,pcs,1333,Vantara Fire Systems,2027-01-05
+PO-5068,1,Power cable 4C x 240 sq mm,m,1229,Corvid Controls,2027-02-19
+PO-5068,2,Control cable 12C x 1.5 sq mm,m,3530,Corvid Controls,2027-02-19
+PO-5069,1,Cable tray 300 mm ladder,pcs,235,Meridian Busway,2027-03-18
+PO-5069,2,PVC conduit 25 mm,pcs,3486,Meridian Busway,2027-03-18
+PO-5070,1,Rebar 16 mm,t,106,Stonecrest Interiors,2026-12-24
+PO-5070,2,Ready-mix concrete M30,m3,372,Stonecrest Interiors,2026-12-24
+PO-5071,1,Blockwork 200 mm,pcs,16742,Rackline Data Systems,2027-03-14
+PO-5071,2,Gypsum board 12.5 mm,m2,5158,Rackline Data Systems,2027-03-14
+PO-5072,1,Raised floor panel 600 x 600,pcs,3265,Kestrel Switchgear Pvt Ltd,2027-04-15
+PO-5072,2,Raised floor pedestal,pcs,8666,Kestrel Switchgear Pvt Ltd,2027-04-15
+PO-5073,1,LED light fitting 40 W,pcs,894,Brightline Cables,2027-03-11
+PO-5073,2,Cable gland 32 mm,pcs,2668,Brightline Cables,2027-03-11
+PO-5074,1,Earthing strip 25 x 3 mm,m,2075,Ironfield Steel,2027-05-31
+PO-5074,2,Chilled water pipe DN150,m,1074,Ironfield Steel,2027-05-31
+PO-5075,1,Pipe insulation 50 mm,m2,1018,Ashgrove Concrete,2027-05-06
+PO-5075,2,Server rack 42U,pcs,273,Ashgrove Concrete,2027-05-06
+PO-5076,1,Fire alarm smoke detector,pcs,452,Northbay Building Supplies,2027-05-29
+PO-5076,2,Fire sealant cartridge,pcs,628,Northbay Building Supplies,2027-05-29
+PO-5077,1,CCTV dome camera,pcs,161,Lumen Electricals,2027-05-19
+PO-5077,2,Access control reader,pcs,75,Lumen Electricals,2027-05-19
+PO-5078,1,Epoxy floor paint,l,2014,Polar Air Systems,2027-07-25
+PO-5078,2,Ceiling tile 600 x 600,pcs,2620,Polar Air Systems,2027-07-25
+PO-5079,1,Power cable 4C x 240 sq mm,m,2613,Vantara Fire Systems,2027-04-10
+PO-5079,2,Control cable 12C x 1.5 sq mm,m,3637,Vantara Fire Systems,2027-04-10
+PO-5080,1,Cable tray 300 mm ladder,pcs,375,Corvid Controls,2027-07-17
+PO-5080,2,PVC conduit 25 mm,pcs,2830,Corvid Controls,2027-07-17
+PO-5081,1,Rebar 16 mm,t,166,Meridian Busway,2027-05-30
+PO-5081,2,Ready-mix concrete M30,m3,329,Meridian Busway,2027-05-30
+PO-5082,1,"Cement OPC 53, 50 kg bags",bags,8383,Stonecrest Interiors,2027-07-28
+PO-5082,2,Blockwork 200 mm,pcs,13398,Stonecrest Interiors,2027-07-28
+PO-5083,1,Gypsum board 12.5 mm,m2,7451,Rackline Data Systems,2027-02-20
+PO-5083,2,Raised floor panel 600 x 600,pcs,3351,Rackline Data Systems,2027-02-20
+PO-5084,1,Raised floor pedestal,pcs,8888,Kestrel Switchgear Pvt Ltd,2027-06-20
+PO-5084,2,LED light fitting 40 W,pcs,1375,Kestrel Switchgear Pvt Ltd,2027-06-20
+PO-5085,1,Earthing strip 25 x 3 mm,m,1217,Brightline Cables,2027-07-10
+PO-5085,2,Chilled water pipe DN150,m,697,Brightline Cables,2027-07-10
+PO-5086,1,Pipe insulation 50 mm,m2,792,Ironfield Steel,2027-05-19
+PO-5086,2,Server rack 42U,pcs,187,Ironfield Steel,2027-05-19
+PO-5087,1,Fire alarm smoke detector,pcs,665,Ashgrove Concrete,2027-05-14
+PO-5087,2,Fire sealant cartridge,pcs,698,Ashgrove Concrete,2027-05-14
+PO-5088,1,CCTV dome camera,pcs,109,Northbay Building Supplies,2027-02-25
+PO-5088,2,Access control reader,pcs,142,Northbay Building Supplies,2027-02-25
+PO-5089,1,Anchor bolt M16,pcs,10174,Lumen Electricals,2027-06-27
+PO-5089,2,Epoxy floor paint,l,1466,Lumen Electricals,2027-06-27
+PO-5090,1,Ceiling tile 600 x 600,pcs,1388,Polar Air Systems,2027-04-08
+PO-5090,2,Power cable 4C x 240 sq mm,m,2401,Polar Air Systems,2027-04-08
+PO-5091,1,Control cable 12C x 1.5 sq mm,m,3935,Vantara Fire Systems,2027-01-10
+PO-5091,2,Cable tray 300 mm ladder,pcs,437,Vantara Fire Systems,2027-01-10
+PO-5092,1,Rebar 16 mm,t,121,Corvid Controls,2027-05-05
+PO-5092,2,Ready-mix concrete M30,m3,929,Corvid Controls,2027-05-05
+PO-5093,1,"Cement OPC 53, 50 kg bags",bags,7341,Meridian Busway,2027-03-02
+PO-5093,2,Blockwork 200 mm,pcs,29307,Meridian Busway,2027-03-02
+PO-5094,1,Gypsum board 12.5 mm,m2,7247,Stonecrest Interiors,2027-07-14
+PO-5094,2,Raised floor panel 600 x 600,pcs,3116,Stonecrest Interiors,2027-07-14
+PO-5095,1,Raised floor pedestal,pcs,9455,Rackline Data Systems,2027-06-27
+PO-5095,2,LED light fitting 40 W,pcs,1371,Rackline Data Systems,2027-06-27
+PO-5096,1,Cable gland 32 mm,pcs,2746,Kestrel Switchgear Pvt Ltd,2026-12-18
+PO-5096,2,Earthing strip 25 x 3 mm,m,1696,Kestrel Switchgear Pvt Ltd,2026-12-18
+PO-5097,1,Chilled water pipe DN150,m,501,Brightline Cables,2027-01-30
+PO-5097,2,Pipe insulation 50 mm,m2,1170,Brightline Cables,2027-01-30
+PO-5098,1,Server rack 42U,pcs,231,Ironfield Steel,2027-01-07
+PO-5098,2,Fire alarm smoke detector,pcs,439,Ironfield Steel,2027-01-07
+PO-5099,1,CCTV dome camera,pcs,171,Ashgrove Concrete,2027-06-20
+PO-5099,2,Access control reader,pcs,106,Ashgrove Concrete,2027-06-20
+PO-5100,1,Anchor bolt M16,pcs,5454,Northbay Building Supplies,2027-04-25
+PO-5100,2,Epoxy floor paint,l,1311,Northbay Building Supplies,2027-04-25
+PO-5101,1,Ceiling tile 600 x 600,pcs,2607,Lumen Electricals,2027-04-26
+PO-5101,2,Power cable 4C x 240 sq mm,m,3329,Lumen Electricals,2027-04-26
+PO-5102,1,Control cable 12C x 1.5 sq mm,m,2652,Polar Air Systems,2027-06-17
+PO-5102,2,Cable tray 300 mm ladder,pcs,379,Polar Air Systems,2027-06-17
+PO-5103,1,PVC conduit 25 mm,pcs,2497,Vantara Fire Systems,2027-07-11
+PO-5103,2,Rebar 16 mm,t,105,Vantara Fire Systems,2027-07-11
+PO-5104,1,Ready-mix concrete M30,m3,634,Corvid Controls,2027-03-08
+PO-5104,2,"Cement OPC 53, 50 kg bags",bags,5530,Corvid Controls,2027-03-08
+PO-5105,1,Blockwork 200 mm,pcs,17165,Meridian Busway,2027-05-03
+PO-5105,2,Gypsum board 12.5 mm,m2,2939,Meridian Busway,2027-05-03
+PO-5106,1,Raised floor pedestal,pcs,6656,Stonecrest Interiors,2026-12-31
+PO-5106,2,LED light fitting 40 W,pcs,960,Stonecrest Interiors,2026-12-31
+PO-5107,1,Cable gland 32 mm,pcs,3185,Rackline Data Systems,2027-02-14
+PO-5107,2,Earthing strip 25 x 3 mm,m,2337,Rackline Data Systems,2027-02-14
+PO-5108,1,Chilled water pipe DN150,m,1050,Kestrel Switchgear Pvt Ltd,2027-05-09
+PO-5108,2,Pipe insulation 50 mm,m2,682,Kestrel Switchgear Pvt Ltd,2027-05-09
+PO-5109,1,Server rack 42U,pcs,253,Brightline Cables,2027-05-03
+PO-5109,2,Fire alarm smoke detector,pcs,494,Brightline Cables,2027-05-03
+PO-5110,1,Fire sealant cartridge,pcs,493,Ironfield Steel,2027-01-04
+PO-5110,2,CCTV dome camera,pcs,223,Ironfield Steel,2027-01-04
+PO-5111,1,Access control reader,pcs,119,Ashgrove Concrete,2027-05-21
+PO-5111,2,Anchor bolt M16,pcs,4659,Ashgrove Concrete,2027-05-21
+PO-5112,1,Epoxy floor paint,l,2500,Northbay Building Supplies,2027-06-12
+PO-5112,2,Ceiling tile 600 x 600,pcs,3599,Northbay Building Supplies,2027-06-12
+PO-5113,1,Control cable 12C x 1.5 sq mm,m,4011,Lumen Electricals,2027-05-28
+PO-5113,2,Cable tray 300 mm ladder,pcs,524,Lumen Electricals,2027-05-28
+PO-5114,1,PVC conduit 25 mm,pcs,2254,Polar Air Systems,2027-01-16
+PO-5114,2,Rebar 16 mm,t,87,Polar Air Systems,2027-01-16
+PO-5115,1,Ready-mix concrete M30,m3,757,Vantara Fire Systems,2027-01-15
+PO-5115,2,"Cement OPC 53, 50 kg bags",bags,11359,Vantara Fire Systems,2027-01-15
+PO-5116,1,Blockwork 200 mm,pcs,21965,Corvid Controls,2027-02-12
+PO-5116,2,Gypsum board 12.5 mm,m2,5215,Corvid Controls,2027-02-12
+PO-5117,1,Raised floor panel 600 x 600,pcs,1718,Meridian Busway,2027-03-20
+PO-5117,2,Raised floor pedestal,pcs,8849,Meridian Busway,2027-03-20
+PO-5118,1,LED light fitting 40 W,pcs,859,Stonecrest Interiors,2027-03-10
+PO-5118,2,Cable gland 32 mm,pcs,3901,Stonecrest Interiors,2027-03-10
+PO-5119,1,Earthing strip 25 x 3 mm,m,1186,Rackline Data Systems,2027-03-09
+PO-5119,2,Chilled water pipe DN150,m,854,Rackline Data Systems,2027-03-09
+PO-5120,1,Server rack 42U,pcs,250,Kestrel Switchgear Pvt Ltd,2027-03-16
+PO-5120,2,Fire alarm smoke detector,pcs,472,Kestrel Switchgear Pvt Ltd,2027-03-16

@@ -2,7 +2,10 @@
 
 Record the installed app (or `npm run dev`) full screen, 1440×900 or larger.
 
-**Before recording:** open **Command Center** and click **Reset sample data** (bottom left), then confirm. Every job is deleted and the sample project goes back to day 1. Make sure a Gemini or Groq key is saved in **Settings › AI models**.
+**Before recording**, choose one:
+
+- **Live (recommended for the main part):** open **Command Center**, click **Reset sample data** (bottom left) and confirm. Every job is deleted and the sample project goes back to day 1. Make sure a Gemini or Groq key is saved in **Settings › AI models**.
+- **Instant (no waiting):** click **Load demo data** instead. Every screen fills with a recorded real run: nine finished jobs with reports, one email waiting in Approvals, memory, Overview numbers and the full audit log. Use it to show the finished results, Overview, Approvals and Audit without waiting for the model; then run one short job live (e.g. the delivery-note photo, about 15 seconds).
 
 Free-tier note: Gemini allows 15 requests a minute, so Amber paces itself on long jobs and a step can pause for up to a minute. Cut those pauses in editing, or speak over them.
 
@@ -16,6 +19,7 @@ Free-tier note: Gemini allows 15 requests a minute, so Amber paces itself on lon
 | 3:00–3:30 | Click **New job**, then **Check a delivery note photo**, **Start**. Show the result: CT-02 is 2 short, citing the photo line and the PO row | "Here it reads a site photo line by line and compares it with the purchase order." |
 | 3:30–4:05 | **New job**, then **POs late for the schedule**, **Start**. Show **Memory** (reply times learned in job 1) and the transformer conflict | "This job Amber was never built for: same agent, same tools, plus what it remembered from the first job. A PO promise that past deliveries call unrealistic becomes a conflict." |
 | 4:05–4:30 | At the top of a job click **Export report** and open the saved Markdown file. Then **Delete** a job, and hover a chat in Recents to show its bin icon | "Any job can be exported as a report or JSON, and jobs and chats can be deleted." |
+| 4:20–4:30 | Open **Live monitor**, choose **Fast**, press **Start**: deliveries stream in, flagged ones turn amber with the reason and source. Press **Stop** | "A live feed of 20,000 simulated site deliveries, each checked against its purchase order as it arrives. Every planted problem is caught, and nothing else." |
 | 4:30–4:50 | Open **Audit and Activity**: the tamper check and the events. Then **Overview** | "Everything is in a tamper-evident audit log, and the Overview shows where every number comes from." |
 | 4:50–5:00 | (Optional) the README's MCP section | "And it runs as an MCP server, so Kaya's Amber can hand it jobs directly. Thank you." |
 

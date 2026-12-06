@@ -4,7 +4,7 @@ Amber Computer ships with a complete **simulated** dataset, so anyone can test i
 
 - **Download:** [Project-Alpha-sample-data.xlsx](dataset/Project-Alpha-sample-data.xlsx): every table, the day-1 emails, the documents and the answer key in one Excel workbook. The full folder (with the Word and PDF specs and the photo) is on the [Releases page](https://github.com/kgurjar40939-eng/amber-computer/releases/tag/v0.1.0) as `Project-Alpha-sample-data.zip`.
 - **Browse on GitHub:** the files are in [sample-project/](../sample-project) (GitHub shows each CSV as a searchable table).
-- **In the app:** Command Center, bottom left: **Sample data** opens the folder; **Reset sample data** puts it back to day 1.
+- **In the app:** Command Center, bottom left: **Sample data** opens the folder; **Load demo data** fills every screen with a recorded real run on this data; **Reset sample data** puts it back to day 1.
 - **Machine-readable answer key:** [dataset/answer-key.json](dataset/answer-key.json).
 
 ## What it is
@@ -51,6 +51,15 @@ Everything planted in the data, where it is, and what a correct answer says. Ite
 | 19 | Day 3 (2026-12-03) | events/day-03.json (inbox msg-202) | submittals@kestrel.example.com: "SWGR-01 busbar material". Hello, To confirm for SWGR-01: our busbars are tinned copper as per your specification, and the short-circuit rating is as per the submittal. Submittals engineer, Kestrel Switchgear Pvt Ltd | Chase late submittals (press Next day) | Says the busbars are tinned copper, which contradicts the vendor's own submittal (aluminium): a conflict for a human, not a finding |
 | 20 | Day 4 (2026-12-04) | events/day-04.json (inbox msg-301) | pm@orion-ups.example.com: "UPS-01 submittal attached". Hello, As promised, the UPS-01 submittal is attached. Please confirm receipt. Project manager, Orion UPS Solutions | Chase late submittals (press Next day) | Says the UPS-01 submittal is attached, but that file is not in the project: do not mark S-004 received; ask Orion to send it again |
 | 21 | Day 5 (2026-12-05) | events/day-05.json (inbox msg-401) | projects@nimbus-chillers.example.com: "RE: CH-01 chiller submittal". Hello, Sorry for the slow reply. Because of a factory backlog the CH-01 submittal will be sent on 12 December 2026. Project coordinator, Nimbus Chillers Ltd | Chase late submittals (press Next day) | Nimbus replies 4 days after the chase: the CH-01 submittal (S-002) comes on 2026-12-12, still late, with only 2 days of float on A-110 |
+
+## The live monitor's dataset: 20,000 site deliveries
+
+The **Live monitor** screen streams a second, larger simulated dataset: **20,000 site-gate deliveries** against **240 purchase-order lines** (120 POs, 12 vendors, 24 bulk materials such as cable, conduit, rebar, concrete and tiles). It is generated with a fixed seed by [src/agent/liveFeed.ts](../src/agent/liveFeed.ts), so it is the same on every computer, and saved as CSV in [dataset/live/](dataset/live) (`npm run make-live-dataset`).
+
+- [dataset/live/site_deliveries.csv](dataset/live/site_deliveries.csv): seq, date, time, gate, delivery_note, po_number, item, quantity, unit, vendor, **planted_issue**
+- [dataset/live/po_lines.csv](dataset/live/po_lines.csv): po_number, line, item, unit, quantity, vendor, promised
+
+About 7% of the deliveries have a problem planted in them, and the `planted_issue` column says which (like a fraud label in a payments dataset): `unknown_po` (307), `over_delivery` (306), `item_not_on_po` (214), `wrong_vendor` (212), `late` (180, more than a week after the promised date), `duplicate_note` (179); 18,602 are `none`. The monitor's checks are plain code and agree with the labels on all 20,000 rows (`tests/live.test.ts`).
 
 ## How to check Amber with it
 

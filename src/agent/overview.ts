@@ -39,6 +39,11 @@ export function buildOverview(agent: Agent): Overview {
     // The project has no purchase orders or schedule.
   }
 
+  if (agent.liveSummary) {
+    const live = agent.liveSummary
+    metrics.push({ label: 'Site deliveries flagged (live monitor)', value: live.flagged, source: `Live monitor: ${live.checked.toLocaleString('en-US')} simulated deliveries checked in code against their purchase orders; latest flags below`, items: live.items })
+  }
+
   const recent = listAudit(agent.db, { limit: 5000 })
     .slice(-12)
     .reverse()

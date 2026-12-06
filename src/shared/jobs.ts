@@ -207,3 +207,36 @@ export interface DayResult {
   events: string[]
   woken: string[]
 }
+
+/** One delivery as the live monitor shows it: what arrived, and what the checks found. */
+export interface LiveRow {
+  seq: number
+  date: string
+  time: string
+  gate: string
+  delivery_note: string
+  po_number: string
+  item: string
+  quantity: number
+  unit: string
+  vendor: string
+  flags: { issue: string; label: string; detail: string; source: string }[]
+  /** The problem planted in the dataset for this row ("none" for a normal delivery). */
+  planted_issue: string
+}
+
+/** The live monitor: a stream of simulated site deliveries, each checked in code as it arrives. */
+export interface LiveStatus {
+  running: boolean
+  speed: 'slow' | 'normal' | 'fast'
+  /** Deliveries in the dataset, and how many have been checked so far. */
+  total: number
+  checked: number
+  flagged: number
+  by_issue: Record<string, number>
+  /** Checked rows where the flags agree with the planted label (flagged if and only if planted). */
+  agree: number
+  /** The latest deliveries, newest first. */
+  recent: LiveRow[]
+  started_at: number | null
+}

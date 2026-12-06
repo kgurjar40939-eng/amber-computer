@@ -33,6 +33,8 @@ module.exports = {
     { from: 'LICENSE', to: 'LICENSE.txt' },
     // The fictional sample project; the app copies it into its data folder on first run.
     { from: 'sample-project', to: 'sample-project', filter: ['**/*', '!.amber-state.json'] },
+    // A recorded real run for "Load demo data" (npm run make-demo-snapshot).
+    { from: 'demo-snapshot', to: 'demo-snapshot' },
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],

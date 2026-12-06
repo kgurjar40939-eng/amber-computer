@@ -37,6 +37,8 @@ export interface AgentOptions {
 
 export class Agent {
   readonly db: AgentDb
+  /** Set by the desktop app's live monitor: deliveries checked and flagged, for the Overview. */
+  liveSummary: { checked: number; flagged: number; items: string[] } | null = null
   readonly project: Project
   private readonly runner: JobRunner
   private readonly active = new Map<string, Promise<void>>()

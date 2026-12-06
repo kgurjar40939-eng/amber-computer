@@ -12,3 +12,6 @@ scripts/dev/
 *.zip
 *.bak
 demo-output/
+
+# Office lock files
+~$*

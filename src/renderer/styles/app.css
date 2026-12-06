@@ -2575,3 +2575,54 @@ body.print-window #root {
 .recent-del:focus-visible {
   opacity: 1;
 }
+
+/* ---------------------------------------------------------------- Live monitor */
+.live-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+.live-dot.on {
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+  animation: amber-dot 1.2s infinite ease-in-out;
+}
+.live-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
+  gap: 12px;
+}
+.live-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.live-stat.warn .metric-value {
+  color: var(--warn);
+}
+.live-stat.good .metric-value {
+  color: #16a34a;
+}
+.metric-issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.live-table td {
+  font-size: var(--text-sm);
+  vertical-align: top;
+}
+.live-table tr.flagged td {
+  background: rgba(224, 168, 46, 0.08);
+}

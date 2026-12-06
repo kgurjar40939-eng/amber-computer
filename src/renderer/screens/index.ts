@@ -19,6 +19,7 @@ import {
   SquarePen,
   Zap,
   type LucideIcon,
+  Radio,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { ScreenId } from '@shared/types'
@@ -34,6 +35,7 @@ import { HistoryScreen } from './HistoryScreen'
 import { ApprovalsScreen } from './ApprovalsScreen'
 import { AuditScreen } from './AuditScreen'
 import { JobsScreen } from './JobsScreen'
+import { LiveScreen } from './LiveScreen'
 import { OverviewScreen } from './OverviewScreen'
 import { MemoryScreen } from './MemoryScreen'
 import { ObsidianScreen } from './ObsidianScreen'
@@ -65,6 +67,7 @@ export interface ScreenDef {
 export const SCREENS: ScreenDef[] = [
   { id: 'jobs', label: 'Command Center', area: 'main', group: 'Workspace', icon: Briefcase, description: 'Tell Amber what needs doing and follow every step.', component: JobsScreen },
   { id: 'overview', label: 'Overview', area: 'main', group: 'Workspace', icon: LayoutDashboard, description: 'What needs attention, with where each number comes from.', component: OverviewScreen },
+  { id: 'live', label: 'Live monitor', area: 'main', group: 'Workspace', icon: Radio, description: 'Stream simulated site deliveries and flag problems as they arrive.', component: LiveScreen },
   { id: 'chat', label: 'Chat', area: 'main', group: 'Workspace', icon: SquarePen, description: 'Ask about documents and photos.', component: ChatScreen },
   { id: 'files', label: 'Files', area: 'main', group: 'Workspace', icon: FolderOpen, description: 'Read and summarise files in folders you choose.', component: FilesScreen },
   { id: 'approvals', label: 'Approvals', area: 'main', group: 'Governance', icon: ShieldQuestion, description: 'Every action waiting for your decision.', component: ApprovalsScreen },

@@ -23,7 +23,8 @@ It's built for a **project engineer or project manager**: the person who chases 
 
 | Screen | What you do there |
 |---|---|
-| **Command Center** (home) | Laid out like a chat: your jobs on the left (**New job**, search, delete), the selected job as a conversation in the middle (your request, then Amber's plan, approvals, conflicts, memory, final report and the action log), and a message box at the bottom. Type or dictate a job and press Enter, drag files onto the box, pick **Plan first** (Amber plans with read-only tools and waits for **Approve plan and run**) or **Start**, and answer Amber's questions from the same box. Options: priority, deadline, report style, "also ask me before changing records". **Export report** (Markdown) or **JSON** saves a job; **Delete** removes it. Eight example jobs run on the sample project. **Next day** moves the project's simulated calendar; **Reset sample data** starts the demo again from day 1 |
+| **Command Center** (home) | Laid out like a chat: your jobs on the left (**New job**, search, delete), the selected job as a conversation in the middle (your request, then Amber's plan, approvals, conflicts, memory, final report and the action log), and a message box at the bottom. Type or dictate a job and press Enter, drag files onto the box, pick **Plan first** (Amber plans with read-only tools and waits for **Approve plan and run**) or **Start**, and answer Amber's questions from the same box. Options: priority, deadline, report style, "also ask me before changing records". **Export report** (Markdown) or **JSON** saves a job; **Delete** removes it. Eight example jobs run on the sample project. **Next day** moves the project's simulated calendar. **Sample data** opens the dataset folder; **Load demo data** fills every screen with a recorded real run (nine finished jobs over five simulated days, one email waiting for approval, memory and the full audit log); **Reset sample data** starts again from day 1 |
+| **Live monitor** | **Start** streams a simulated dataset of 20,000 site deliveries (120 purchase orders, 12 vendors) and checks each one as it arrives, in plain code: unknown PO, item not on the PO, wrong vendor, more than ordered, duplicate delivery note, very late. Each flag shows the reason and its source; flags also go to Audit and Activity and the Overview. About 7% of the rows have a planted problem, and the screen shows how often the flags agree with those labels (100% in the tests). **Stop** pauses it; Slow, Normal or Fast; Restart from the first delivery |
 | **Overview** | Active jobs, approvals waiting, overdue submittals and late deliveries. Each number is computed from the records and shows its source and the items behind it. A getting-started checklist ticks itself from real state |
 | **Approvals** | Every email or order Amber has prepared, across jobs, exactly as it would be sent: **Approve**, **Reject**, or **Request changes** (the agent gets your note and may propose a corrected version once) |
 | **Audit and Activity** | Every governance event, searchable, with a tamper check over the whole record |
@@ -191,7 +192,7 @@ notepad .env
 | `npm run dist` | Builds the Windows installer in `dist/` |
 | `npm run make-guide` | Writes the setup guide PDF in `docs/` |
 | `node scripts/record-demo.mjs <folder>` | Records a captioned demo video and 3:2 screenshots of the app with the real model |
-| `npm test` / `npm run typecheck` | 153 unit tests (fake model, no network) and the TypeScript check |
+| `npm test` / `npm run typecheck` | 155 unit tests (fake model, no network) and the TypeScript check |
 
 **MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
 
