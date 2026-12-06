@@ -1,4 +1,6 @@
-import { cpSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { cpSync, existsSync, rmSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { Agent, keysFromEnv, loadDotEnv, realModel, type ModelFn } from '../agent'
@@ -59,6 +61,28 @@ export function stopJobs(): void {
   agent = null
 }
 
+/**
+ * Deletes every job (and the job audit log) and puts the sample project back to day 1, then starts
+ * the agent again. The installed app re-copies its bundled sample project; from source, the
+ * reset-sample script rewrites sample-project/.
+ */
+async function resetSampleProject(): Promise<void> {
+  if (process.env.AMBER_PROJECT) throw new Error('Reset works on the built-in sample project only (AMBER_PROJECT is set).')
+  const old = agent
+  agent = null
+  if (old) {
+    old.requestStop()
+    await Promise.race([old.idle(), new Promise((resolve) => setTimeout(resolve, 15_000))])
+    old.close()
+  }
+  for (const name of ['amber-jobs.db', 'amber-jobs.db-wal', 'amber-jobs.db-shm']) rmSync(join(app.getPath('userData'), name), { force: true })
+  if (app.isPackaged) rmSync(join(app.getPath('userData'), 'sample-project'), { recursive: true, force: true })
+  else execFileSync('node', [join(app.getAppPath(), 'scripts', 'reset-sample.mjs')], { cwd: app.getAppPath(), windowsHide: true })
+  startJobs()
+  logActivity('agent', 'Sample project reset to day 1; all jobs deleted')
+  emit({ type: 'jobs:update', jobId: '' })
+}
+
 function jobs(): Agent {
   if (!agent) throw new Error('Jobs are not ready yet')
   return agent
@@ -114,6 +138,37 @@ export function registerJobHandlers(
   handle(channels.jobsToday!, () => jobs().today())
   handle(channels.jobsSpecialists!, () => jobs().listSpecialists())
   handle(channels.jobsMemory!, () => jobs().getMemory())
+  handle(channels.jobsDelete!, (jobId) => jobs().deleteJob(text(jobId, 'Job id', 100)))
+  handle(channels.jobsExport!, async (jobId, format) => {
+    if (format !== 'md' && format !== 'json') throw new Error('Export as md or json')
+    const { fileName, content } = jobs().exportJob(text(jobId, 'Job id', 100), format)
+    const window = getWindow()
+    const options = {
+      title: format === 'md' ? 'Save the report (Markdown)' : 'Save the job (JSON)',
+      defaultPath: join(app.getPath('documents'), fileName),
+      filters: format === 'md' ? [{ name: 'Markdown', extensions: ['md'] }] : [{ name: 'JSON', extensions: ['json'] }],
+    }
+    const result = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return null
+    await writeFile(result.filePath, content, 'utf8')
+    return result.filePath
+  })
+  handle(channels.jobsResetSample!, async () => {
+    const window = getWindow()
+    const options = {
+      type: 'warning' as const,
+      buttons: ['Reset to day 1', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+      title: 'Reset the sample project',
+      message: 'Delete every job and start the sample project again from day 1?',
+      detail: 'All jobs, approvals, the job audit log and the simulated emails are removed, and the sample files go back to how they were. Memory learned by jobs is removed too. This cannot be undone.',
+    }
+    const answer = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options)
+    if (answer.response !== 0) return false
+    await resetSampleProject()
+    return true
+  })
   handle(channels.jobsPickFile!, async () => {
     const window = getWindow()
     const options = {

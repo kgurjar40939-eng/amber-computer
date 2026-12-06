@@ -147,6 +147,24 @@ server.registerTool(
   ({ job_id }) => safe(() => agent.getAudit(job_id)),
 )
 
+server.registerTool(
+  'export_job',
+  {
+    description: 'Returns a job as a readable Markdown report (findings with sources and confidence, risks, conflicts, plan, approvals, action log) or as JSON.',
+    inputSchema: { job_id: z.string(), format: z.enum(['md', 'json']).default('md').describe('md (Markdown report) or json') },
+  },
+  ({ job_id, format }) => safe(() => agent.exportJob(job_id, format)),
+)
+
+server.registerTool(
+  'delete_job',
+  {
+    description: 'Deletes a job with its steps and approvals (not while it is working on a step). Emails already sent and memory facts stay; the audit log records the deletion.',
+    inputSchema: { job_id: z.string() },
+  },
+  ({ job_id }) => safe(() => agent.deleteJob(job_id)),
+)
+
 async function main(): Promise<void> {
   await server.connect(new StdioServerTransport())
   const resumed = agent.resume()

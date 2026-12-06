@@ -631,6 +631,12 @@ export interface AmberApi {
     memory(): Promise<MemoryFact[]>
     /** Opens a file picker for a site photo or document; null if cancelled. */
     pickFile(): Promise<string | null>
+    /** Deletes a job (not while it is working on a step). */
+    remove(jobId: string): Promise<{ deleted: string }>
+    /** Saves a job as Markdown or JSON where the user chooses; the saved path, or null if cancelled. */
+    exportJob(jobId: string, format: 'md' | 'json'): Promise<string | null>
+    /** Asks for confirmation, deletes every job and puts the sample project back to day 1. False if cancelled. */
+    resetSample(): Promise<boolean>
   }
   app: {
     info(): Promise<AppInfo>
@@ -972,6 +978,9 @@ export const IPC = {
   jobsOverview: 'jobs:overview',
   jobsCheckFile: 'jobs:checkFile',
   jobsKeysStatus: 'jobs:keysStatus',
+  jobsDelete: 'jobs:delete',
+  jobsExport: 'jobs:export',
+  jobsResetSample: 'jobs:resetSample',
   event: 'amber:event',
 } as const
 

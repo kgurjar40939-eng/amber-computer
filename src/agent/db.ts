@@ -294,6 +294,15 @@ export class AgentDb {
     return row ? toJob(row) : null
   }
 
+  /** Deletes a job with its steps and approvals (memory facts and the audit log are kept). */
+  deleteJob(id: string): void {
+    this.transaction(() => {
+      this.db.prepare('DELETE FROM approvals WHERE job_id = ?').run(id)
+      this.db.prepare('DELETE FROM actions WHERE job_id = ?').run(id)
+      this.db.prepare('DELETE FROM jobs WHERE id = ?').run(id)
+    })
+  }
+
   listJobs(): Job[] {
     return (this.db.prepare('SELECT * FROM jobs ORDER BY created_at DESC').all() as unknown as JobRow[]).map(toJob)
   }

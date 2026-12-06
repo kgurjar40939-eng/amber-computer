@@ -15,13 +15,14 @@ It's built for a **project engineer or project manager**: the person who chases 
 - **Hackathon:** Kaya AI, Track 01, Amber General Intelligence ("Amber Computer"), challenges 1.1, 1.2 and 1.3, **Students** division
 - **Team:** Kartik Gurjar (Prestige Institute of Management and Research, Gwalior) and Shlok Malik (assistant developer)
 - **Download:** the Windows installer and the setup guide are on the [Releases page](../../releases) (`Amber-Computer-Setup-0.1.0.exe`, `Amber-Computer-Setup-Guide.pdf`)
+- **Try it with the sample data:** [docs/TRY-IT.md](docs/TRY-IT.md): what is in the test project, eight example jobs, and what each one should show
 - **Demo video plan:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · **Devpost text:** [docs/SUBMISSION.md](docs/SUBMISSION.md) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
 
 ## The app
 
 | Screen | What you do there |
 |---|---|
-| **Command Center** (home) | Type or dictate a job, drag files onto it, pick **Plan first** (Amber plans with read-only tools and waits for **Approve plan and run**) or **Start**. Options: priority, deadline, report style, "also ask me before changing records". Follow the plan, the live action log, questions, conflicts, memory and the final report (readable or JSON, with Copy). **Next day** moves the project's simulated calendar |
+| **Command Center** (home) | Laid out like a chat: your jobs on the left (**New job**, search, delete), the selected job as a conversation in the middle (your request, then Amber's plan, approvals, conflicts, memory, final report and the action log), and a message box at the bottom. Type or dictate a job and press Enter, drag files onto the box, pick **Plan first** (Amber plans with read-only tools and waits for **Approve plan and run**) or **Start**, and answer Amber's questions from the same box. Options: priority, deadline, report style, "also ask me before changing records". **Export report** (Markdown) or **JSON** saves a job; **Delete** removes it. Eight example jobs run on the sample project. **Next day** moves the project's simulated calendar; **Reset sample data** starts the demo again from day 1 |
 | **Overview** | Active jobs, approvals waiting, overdue submittals and late deliveries. Each number is computed from the records and shows its source and the items behind it. A getting-started checklist ticks itself from real state |
 | **Approvals** | Every email or order Amber has prepared, across jobs, exactly as it would be sent: **Approve**, **Reject**, or **Request changes** (the agent gets your note and may propose a corrected version once) |
 | **Audit and Activity** | Every governance event, searchable, with a tamper check over the whole record |
@@ -217,6 +218,8 @@ notepad .env
 - `list_specialists()`
 - `get_memory()`
 - `get_audit(job_id?)`: the audit log and whether its hash chain is intact
+- `export_job(job_id, format?)`: the job as a Markdown report ("md") or JSON
+- `delete_job(job_id)`: deletes a job (not while it is working); the audit log records it
 
 The server stores jobs in `./amber-jobs.db`, or the path in `AMBER_DB`. Use `AMBER_PROJECT` to point it at another project folder.
 

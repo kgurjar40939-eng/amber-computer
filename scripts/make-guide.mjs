@@ -45,11 +45,14 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 <p>Keys are stored encrypted by Windows on this PC. The <b>Overview</b> screen ticks "Add a free Gemini or Groq key" when a key is found.</p>
 
 <h2>4. Your first jobs</h2>
+<p>Amber comes with a fictional test project, "Project Alpha" (a data centre under construction), so everything works straight away. Command Center works like a chat: your jobs on the left, the selected job in the middle, the message box at the bottom.</p>
 <ol>
-  <li>Open <b>Command Center</b>. Click an example, e.g. <b>Check a delivery note photo</b>, then <b>Start</b>. In about 10 seconds you see the plan, every step in the action log, and the final report with sources and confidence.</li>
+  <li>Open <b>Command Center</b>. Click an example card, e.g. <b>Check a delivery note photo</b>, then <b>Start</b> (or press Enter). In about 15 seconds you see the plan, the final report with sources and confidence, and the action log.</li>
   <li>Click <b>Chase late submittals</b>, then <b>Start</b>. Amber prepares one email per late vendor and stops: approve them on the job, or on the <b>Approvals</b> screen.</li>
   <li>Press <b>Next day</b> (top right) to move the project's simulated calendar. Vendors reply, a delivery date slips, and the job wakes up, updates the log and finally reports which items put the schedule at risk.</li>
+  <li>Click <b>New job</b> (top left) and try the other example cards: everything on GEN-01, what the chiller spec requires, transformer lead time, what vendors have said.</li>
   <li>Try <b>Plan first</b> instead of Start: Amber makes a plan using read-only tools and waits for <b>Approve plan and run</b>.</li>
+  <li>At the top of a job: <b>Export report</b> saves a Markdown report, <b>JSON</b> saves everything, <b>Delete</b> removes the job. When Amber asks a question, answer it in the message box.</li>
   <li>Use the options button (sliders icon) for priority, deadline, report style and "also ask me before changing records". Drag files (PDF, Word, Excel, CSV, photos) onto the box to attach them.</li>
 </ol>
 
@@ -66,11 +69,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 </table>
 
 <h2>6. Start the demo again from day 1</h2>
-<ol>
-  <li>Right-click the Amber icon near the clock and choose <b>Quit Amber</b>.</li>
-  <li>Open <code>%APPDATA%\\Amber Computer</code> in File Explorer and delete the folder <b>sample-project</b> and the files <b>amber-jobs.db</b> (and <b>amber-jobs.db-wal</b>, <b>amber-jobs.db-shm</b> if present).</li>
-  <li>Start Amber again: the sample project is copied back fresh at day 1.</li>
-</ol>
+<p>In Command Center, click <b>Reset sample data</b> (bottom left) and confirm. Every job is deleted and the sample project goes back to day 1. The full list of things to try with the sample data is in <b>docs/TRY-IT.md</b> on the project's GitHub page.</p>
 
 <h2>7. For developers: run from source</h2>
 <p>Needs Node.js 22.13 or newer (tested on Node 26 and Windows 11) and Git.</p>
@@ -88,7 +87,7 @@ npm run reset-sample        (sample project back to day 1)</pre>
 <pre>{ "mcpServers": { "amber-computer": { "command": "node",
   "args": ["C:/path/to/amber-computer/node_modules/tsx/dist/cli.mjs",
            "C:/path/to/amber-computer/src/mcp/server.ts"] } } }</pre>
-<p>Tools: start_job, get_job, list_jobs, approve_action, approve_plan, answer_question, advance_day, list_specialists, get_memory, get_audit. Every result is JSON.</p>
+<p>Tools: start_job, get_job, list_jobs, approve_action, approve_plan, answer_question, advance_day, list_specialists, get_memory, get_audit, export_job, delete_job. Every result is JSON.</p>
 
 <h2>9. If something goes wrong</h2>
 <table>

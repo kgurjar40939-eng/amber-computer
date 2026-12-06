@@ -24,7 +24,7 @@ const caption = async (text) =>
     if (!el) {
       el = document.createElement('div')
       el.id = 'demo-caption'
-      el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:1100px;padding:12px 20px;border-radius:10px;background:rgba(15,23,42,.92);color:#fff;font:600 17px Segoe UI,sans-serif;z-index:99999;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center;line-height:1.4'
+      el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:1100px;padding:12px 20px;border-radius:10px;background:rgba(15,23,42,.92);color:#fff;font:600 17px Segoe UI,sans-serif;z-index:99999;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center;line-height:1.4'
       document.body.appendChild(el)
     }
     el.textContent = t
@@ -77,7 +77,7 @@ const scrollTo = async (text) => {
   await page.waitForTimeout(700)
 }
 const top = async () => {
-  await page.locator('.screen').evaluate((el) => el.scrollTo(0, 0))
+  await page.locator('.chat-scroll').evaluate((el) => el.scrollTo(0, 0))
   await page.waitForTimeout(400)
 }
 const nextDay = async (text) => {
@@ -92,6 +92,8 @@ const nextDay = async (text) => {
 
 // 1. The workspace
 await caption('Amber Computer: hand a construction job to an AI agent in plain English. It plans, works, asks before anything irreversible, and cites every source.')
+await page.waitForTimeout(3000)
+await shot('new-job')
 await nav('Overview')
 await page.waitForTimeout(3500)
 await shot('overview')
@@ -135,6 +137,7 @@ await caption('The final report: findings with exact quotes and locations, confi
 await scrollTo('Final report')
 await page.waitForTimeout(3500)
 await shot('report-job1')
+await page.getByText('Action log (').first().click()
 await scrollTo('Action log')
 await caption('The action log: every model call, tool, specialist, approval, retry and wake-up, with its source.')
 await page.waitForTimeout(3500)
@@ -142,6 +145,7 @@ await shot('action-log')
 await top()
 
 // 3. Job 2: specialists and a caught disagreement
+await page.getByRole('button', { name: 'New job' }).click()
 await page.getByRole('button', { name: 'Check the switchgear submittal' }).click()
 await caption('Job 2: check the vendor submittal (PDF) against the Word specification.')
 await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -153,6 +157,7 @@ await shot('conflict-job2')
 await top()
 
 // 4. Job 3: a site photo
+await page.getByRole('button', { name: 'New job' }).click()
 await page.getByRole('button', { name: 'Check a delivery note photo' }).click()
 await caption('Job 3: a photo of today\'s delivery note, checked against the purchase order.')
 await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -164,6 +169,7 @@ await shot('photo-job3')
 await top()
 
 // 5. Job 4: never prepared for it
+await page.getByRole('button', { name: 'New job' }).click()
 await page.getByRole('button', { name: 'POs late for the schedule' }).click()
 await caption('Job 4, which Amber was never built for: "Which purchase orders will arrive after the schedule needs them, and what should we do about each?"')
 await page.getByRole('button', { name: 'Start', exact: true }).click()

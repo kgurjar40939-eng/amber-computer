@@ -23,6 +23,9 @@ const api: AmberApi = {
     specialists: () => invoke(IPC.jobsSpecialists),
     memory: () => invoke(IPC.jobsMemory),
     pickFile: () => invoke(IPC.jobsPickFile),
+    remove: (jobId) => invoke(IPC.jobsDelete, jobId),
+    exportJob: (jobId, format) => invoke(IPC.jobsExport, jobId, format),
+    resetSample: () => invoke(IPC.jobsResetSample),
   },
   app: {
     info: () => invoke(IPC.appInfo),

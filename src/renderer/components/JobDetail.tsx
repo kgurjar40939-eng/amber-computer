@@ -165,22 +165,31 @@ function PlanApproval({ job, onDone }: { job: JobView; onDone(): void }) {
   )
 }
 
+/** What Amber is doing right now, from its latest step. */
+function working(job: JobView): string {
+  const last = job.actions[job.actions.length - 1]
+  if (!last) return 'Reading the job and making a plan'
+  if (last.kind === 'model') return 'Thinking about the next step'
+  return `Last step: ${last.kind === 'specialist' ? 'specialist ' : ''}${last.name}`
+}
+
+/** One job as Amber's reply in the chat: status, approvals, plan, conflicts, memory, report and log. */
 export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void }) {
   const report = job.report
   const conflicts = report?.conflicts ?? job.conflicts
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <div className="stack">
-        <div className="row">
-          <span className={`tag ${statusClass(job.status)}`}>{STATUS_LABEL[job.status]}</span>
-          <span className="muted small">
-            {job.id} · {job.options.mode === 'plan' ? 'plan first' : 'run'} · {job.options.priority} priority
-            {job.options.deadline ? ` · due ${job.options.deadline}` : ''}
-            {job.options.approveRecordChanges ? ' · record changes need approval' : ''}
+      {job.status === 'running' && (
+        <div className="working" role="status">
+          <span className="dots" aria-hidden>
+            <i />
+            <i />
+            <i />
           </span>
+          Working · step {job.actions.length + 1} · {working(job)}
         </div>
-        <h2 style={{ margin: 0 }}>{job.goal}</h2>
-      </div>
+      )}
+      {job.status === 'failed' && <div className="notice error">This job stopped with an error. The action log below shows the last steps; you can start it again as a new job.</div>}
 
       {job.status === 'waiting_event' && (
         <div className="notice warn">
@@ -249,8 +258,10 @@ export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void 
         </section>
       )}
 
-      <section className="stack">
-        <h3>Action log ({job.actions.length})</h3>
+      <details className="log-details">
+        <summary>
+          Action log ({job.actions.length} steps) <span className="muted small">· every model call, tool, specialist, approval and retry, with its source</span>
+        </summary>
         <table className="table log-table">
           <thead>
             <tr>
@@ -289,7 +300,7 @@ export function JobDetail({ job, onChanged }: { job: JobView; onChanged(): void 
             ))}
           </tbody>
         </table>
-      </section>
+      </details>
     </div>
   )
 }

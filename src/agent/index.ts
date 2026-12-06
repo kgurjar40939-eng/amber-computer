@@ -15,6 +15,7 @@ import { attachmentProblem, redact } from './security'
 import { audit, listAudit, verifyAudit } from './audit'
 import { DEFAULT_POLICY, type Policy } from './policy'
 import { buildOverview } from './overview'
+import { jobMarkdown } from './export'
 import { cleanJobOptions } from '../shared/jobs'
 import type { JobOptions, Overview, PendingApproval } from '../shared/jobs'
 import type { Job, JobSummary, JobView, MemoryFact, ModelFn, SpecialistInfo } from './types'
@@ -128,7 +129,7 @@ export class Agent {
       .run(jobId)
       .then((ran) => {
         // Another process is running it (or crashed while running it): look again when its lease ends.
-        if (!ran && !this.stopping) {
+        if (!ran && !this.stopping && this.db.getJob(jobId)) {
           const until = this.db.leaseOf(jobId).until ?? Date.now()
           setTimeout(() => void this.kick(jobId), Math.max(1000, until - Date.now() + 1000)).unref()
         }
@@ -186,6 +187,31 @@ export class Agent {
       actions: this.db.actionsFor(id),
       memory_used: this.db.listMemory().filter((f) => job.memoryUsed.includes(f.id)),
     }
+  }
+
+  /**
+   * Deletes a job with its steps and approvals. Not while it is working on a step. Emails already
+   * in the outbox and memory facts stay; the audit log records the deletion.
+   */
+  deleteJob(jobId: string): { deleted: string } {
+    const job = this.db.getJob(jobId)
+    if (!job) throw new Error(`There is no job ${jobId}`)
+    if (this.active.has(jobId)) throw new Error('Amber is working on this job right now. Wait until it pauses or finishes, then delete it.')
+    const steps = this.db.actionsFor(jobId).length
+    this.db.deleteJob(jobId)
+    audit(this.db, { actor: 'user', action: 'job.deleted', jobId, target: job.goal, outcome: 'ok', details: { status: job.status, steps } })
+    this.log(`deleted ${jobId}`)
+    this.onUpdate(jobId)
+    return { deleted: jobId }
+  }
+
+  /** A job as a readable Markdown report or as JSON (everything shown on screen), for saving or sharing. */
+  exportJob(jobId: string, format: 'md' | 'json'): { fileName: string; content: string } {
+    const view = this.getJob(jobId)
+    if (!view) throw new Error(`There is no job ${jobId}`)
+    audit(this.db, { actor: 'user', action: 'job.exported', jobId, target: view.goal, outcome: 'ok', details: { format } })
+    const content = format === 'json' ? JSON.stringify({ exported_at: new Date().toISOString(), project_day: this.project.today(), ...view }, null, 2) : jobMarkdown(view, this.project.today().today)
+    return { fileName: `${jobId}.${format}`, content: redact(content) }
   }
 
   listJobs(): JobSummary[] {

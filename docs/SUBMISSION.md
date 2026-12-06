@@ -31,8 +31,9 @@ Already done: Shlok Malik is on the team.
 Project engineers spend their days chasing vendors, checking submittals against specs, receiving deliveries and keeping the schedule honest, switching between email, spreadsheets, PDFs and site photos. We wanted one agent you can hand any of those jobs to, the way you would hand them to a colleague, and trust because it shows its work.
 
 ## What it does
-Amber Computer is a general-purpose agent for construction projects. You type (or dictate) a job, attach files, and choose **Plan first** or **Start**:
+Amber Computer is a general-purpose agent for construction projects. You type (or dictate) a job, attach files, and choose **Plan first** or **Start**. It ships with a fictional test project and eight example jobs, so judges can try everything at once (see `docs/TRY-IT.md`):
 
+- **Works like a chat**: jobs on the left (new, search, delete), each job a conversation, answers to Amber's questions typed in the same box; any job can be exported as a Markdown report or JSON, and one click resets the sample project to day 1.
 - **Plans first** and shows the plan; every step names the tool or specialist that handles it.
 - **Works from the project's own records**: submittal log, purchase orders, schedule, past lead times, vendors, the mailbox, Word and PDF specs, and site photos.
 - **Calls specialists only when a step needs one**: `schedule_risk` and `lead_time` (plain code), `spec_check` (AI, every quote verified in code) and `delivery_check` (photo vs PO).
