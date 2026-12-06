@@ -4,7 +4,8 @@
 #   3. creates release v0.1.0 with the Windows installer and the setup guide attached.
 # Sign in first with:  & "C:\Program Files\GitHub CLI\gh.exe" auth login
 # Then run:            powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
-$ErrorActionPreference = 'Stop'
+# Native tools write progress to stderr, so check exit codes instead of stopping on stderr.
+$ErrorActionPreference = 'Continue'
 $gh = 'C:\Program Files\GitHub CLI\gh.exe'
 Set-Location (Join-Path $PSScriptRoot '..')
 
@@ -17,9 +18,11 @@ git switch main
 & $gh repo view $repo *> $null
 if ($LASTEXITCODE -ne 0) {
   & $gh repo create amber-computer --public --source . --remote origin --description 'Amber Computer: a general-purpose AI agent for construction project teams (Kaya AI Hackathon, Track 01).' --push
+  if ($LASTEXITCODE -ne 0) { throw 'Could not create the repository' }
 } else {
   if (-not (git remote | Select-String -Quiet '^origin$')) { git remote add origin "https://github.com/$repo.git" }
   git push -u origin main
+  if ($LASTEXITCODE -ne 0) { throw 'Could not push main' }
 }
 
 $assets = @('dist\Amber-Computer-Setup-0.1.0.exe', 'docs\Amber-Computer-Setup-Guide.pdf')
@@ -28,8 +31,10 @@ $notes = 'Windows installer for Amber Computer 0.1.0 and the setup guide. Downlo
 & $gh release view v0.1.0 --repo $repo *> $null
 if ($LASTEXITCODE -ne 0) {
   & $gh release create v0.1.0 @assets --repo $repo --title 'Amber Computer 0.1.0' --notes $notes
+  if ($LASTEXITCODE -ne 0) { throw 'Could not create the release' }
 } else {
   & $gh release upload v0.1.0 @assets --repo $repo --clobber
+  if ($LASTEXITCODE -ne 0) { throw 'Could not upload the release files' }
 }
 
 Write-Host ''

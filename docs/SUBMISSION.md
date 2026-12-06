@@ -1,6 +1,6 @@
 # Devpost answer sheet (copy and paste, field by field)
 
-The fields below follow the Devpost form in order. Replace `GITHUB_USER` with your GitHub user name once the repository is published.
+The fields below follow the Devpost form in order.
 
 ---
 
@@ -20,7 +20,7 @@ A general-purpose AI agent for construction teams: give it a job in plain Englis
 
 ## Step 2: Invite teammates
 
-Already done: Shlok Malick is on the team.
+Already done: Shlok Malik is on the team.
 
 ## Step 3: Project details
 
@@ -73,13 +73,13 @@ typescript, node.js, electron, react, sqlite, gemini, groq, model-context-protoc
 **"Try it out" links**
 
 ```
-https://github.com/GITHUB_USER/amber-computer
-https://github.com/GITHUB_USER/amber-computer/releases/tag/v0.1.0
+https://github.com/kgurjar40939-eng/amber-computer
+https://github.com/kgurjar40939-eng/amber-computer/releases/tag/v0.1.0
 ```
 
-**Image gallery**: upload the PNG files from the `demo-output` folder (3:2, under 5 MB each).
+**Image gallery**: upload the PNG files from the `demo-output/final` folder (3:2, under 5 MB each).
 
-**Video demo link**: upload `demo-output/amber-demo.webm` to YouTube (Visibility: **Public** or **Unlisted**), then paste the YouTube link here.
+**Video demo link**: your own recording on YouTube (Visibility: **Public** or **Unlisted**); paste the YouTube link here.
 
 ## Step 4: Additional info
 
@@ -88,7 +88,7 @@ https://github.com/GITHUB_USER/amber-computer/releases/tag/v0.1.0
 **Code repository**
 
 ```
-https://github.com/GITHUB_USER/amber-computer
+https://github.com/kgurjar40939-eng/amber-computer
 ```
 
 **Track**: choose **Track 01** (Amber General Intelligence / Amber Computer).
