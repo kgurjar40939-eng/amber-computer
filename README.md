@@ -30,14 +30,14 @@ It's built for a **project engineer or project manager**: the person who chases 
 
 ### Screenshots
 
-Taken from a real run with the real model (`node scripts/record-demo.mjs`); all eleven are in [docs/screenshots](docs/screenshots).
+Taken from a real run with the real model (`node scripts/record-demo.mjs`); all twelve are in [docs/screenshots](docs/screenshots).
 
 | | |
 |---|---|
-| ![Command Center](docs/screenshots/02-command-center.png) Command Center | ![An email waiting for approval on the job](docs/screenshots/03-approval-on-job.png) An email waits for approval |
-| ![Approvals screen](docs/screenshots/04-approvals-screen.png) Approvals | ![Job 1 final report after five simulated days](docs/screenshots/05-report-job1.png) Job 1 report, day 5 |
-| ![Job 2: a vendor email contradicts its submittal](docs/screenshots/07-conflict-job2.png) Job 2: conflict for a human | ![Job 3: delivery note photo vs PO](docs/screenshots/08-photo-job3.png) Job 3: photo vs PO |
-| ![Job 4: POs late for the schedule](docs/screenshots/09-report-job4.png) Job 4: never built for it | ![Audit and Activity](docs/screenshots/10-audit.png) Audit and Activity |
+| ![Command Center: start a job like a chat](docs/screenshots/01-new-job.png) Command Center: eight example jobs | ![An email waiting for approval on the job](docs/screenshots/04-approval-on-job.png) An email waits for approval |
+| ![Approvals screen](docs/screenshots/05-approvals-screen.png) Approvals | ![Job 1 final report after five simulated days](docs/screenshots/06-report-job1.png) Job 1 report, day 5 |
+| ![Job 2: a vendor email contradicts its submittal](docs/screenshots/08-conflict-job2.png) Job 2: conflict for a human | ![Job 3: delivery note photo vs PO](docs/screenshots/09-photo-job3.png) Job 3: photo vs PO |
+| ![Job 4: POs late for the schedule](docs/screenshots/10-report-job4.png) Job 4: never built for it | ![Audit and Activity](docs/screenshots/11-audit.png) Audit and Activity |
 
 ---
 
