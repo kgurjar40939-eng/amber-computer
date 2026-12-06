@@ -119,6 +119,13 @@ At the start of each job the relevant facts are given to the model, marked as "f
 
 **The trail.** Every model call, tool call, specialist call, approval, retry and error is a row in `actions`, with time, simulated day, input, output, sources and status. The Jobs screen shows the log live.
 
+**Security** ([`src/agent/security.ts`](src/agent/security.ts), full audit in [docs/AUDIT.md](docs/AUDIT.md)):
+- **Untrusted content stays data.** Documents, emails and photos are data, never instructions. Text in them that tries to instruct the AI is flagged in the log, and every approval in that job starts with a warning.
+- **Sending and ordering are limited** to contacts in `vendors.csv`, always after a human's approval, and each happens at most once.
+- **Files stay in the project.** Tools can't reach outside the project folder, even through links.
+- **Attachments** must be documents or photos, and can't come from system or credential folders.
+- **Keys are kept out of logs** and saved records, and are stored encrypted when saved in Settings.
+
 ## Setup
 
 You need Windows 10/11 and **Node.js 22.13 or newer**, which has the built-in `node:sqlite`. We developed and tested on Node 26.13 and Windows 11.
@@ -149,7 +156,7 @@ notepad .env
 | `npm run demo:check` | Resets the sample and runs the four demo jobs with the real model, printing log, report, model, calls, tokens and seconds |
 | `npm run reset-sample` | Puts `sample-project/` back to day 1 and deletes `./amber-jobs.db` |
 | `npm run make-sample` | Rebuilds the whole sample project, including the Word spec, the PDFs and the photo |
-| `npm test` / `npm run typecheck` | 137 unit tests (fake model, no network) and the TypeScript check |
+| `npm test` / `npm run typecheck` | 143 unit tests (fake model, no network) and the TypeScript check |
 
 **MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
 

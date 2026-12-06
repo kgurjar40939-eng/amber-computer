@@ -39,7 +39,7 @@ Amber Computer is a general-purpose agent for a project engineer or project mana
 - **Models:** Google Gemini (`gemini-3.5-flash-lite`) through its OpenAI-compatible API, with tool calling and image input. Groq (`openai/gpt-oss-120b`) is the fallback. Calls are paced under Gemini's free limit of 15 requests a minute.
 - **MCP:** the official TypeScript SDK over stdio.
 - **Sample data:** all of it is fictional, written by us (a 20 MW data centre called Project Alpha). The Word spec is made with the `docx` package; the PDFs and the delivery-note photo are rendered by Electron.
-- **Testing:** 137 unit tests use a scripted fake model. `npm run demo:check` runs four real jobs end to end with the real model.
+- **Testing:** 143 unit tests use a scripted fake model. `npm run demo:check` runs four real jobs end to end with the real model.
 
 ## Challenges we ran into
 

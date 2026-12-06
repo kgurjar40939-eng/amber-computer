@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { decodeText, parseDelimited } from '../shared/documentReader'
 
@@ -46,6 +46,11 @@ export class Project {
     const rel = relative(this.root, full)
     if (rel.startsWith('..') || isAbsolute(rel)) throw new Error(`${path} is outside the project folder`)
     if (HIDDEN.has(rel.split(/[\\/]/)[0] ?? '')) throw new Error(`${path} is not available`)
+    // A link inside the project must not lead outside it.
+    if (existsSync(full)) {
+      const real = relative(realpathSync(this.root), realpathSync(full))
+      if (real.startsWith('..') || isAbsolute(real)) throw new Error(`${path} points outside the project folder`)
+    }
     return full
   }
 

@@ -11,6 +11,7 @@ import { firstMessage, SYSTEM_PROMPT } from './prompt'
 import { describeSpecialists } from './specialists/registry'
 import { describeTools } from './tools'
 import { undoAction } from './tools/write'
+import { attachmentProblem, redact } from './security'
 import type { Job, JobSummary, JobView, MemoryFact, ModelFn, SpecialistInfo } from './types'
 
 // The agent core's public face, shared by the desktop app (IPC), the MCP server and the tests.
@@ -38,7 +39,9 @@ export class Agent {
   constructor(options: AgentOptions) {
     this.db = new AgentDb(options.dbPath)
     this.project = new Project(options.projectDir)
-    this.log = options.log ?? (() => undefined)
+    // Every log line passes through redact(), so a key in an error message is never written out.
+    const log = options.log ?? (() => undefined)
+    this.log = (line) => log(redact(line))
     this.onUpdate = options.onUpdate ?? (() => undefined)
     this.runner = new JobRunner({
       db: this.db,
@@ -53,9 +56,13 @@ export class Agent {
   /** Copies attached files from elsewhere into the project, so tools can read them. */
   private attach(paths: string[]): string[] {
     return paths.map((p) => {
-      if (!isAbsolute(p)) return p.replace(/\\/g, '/')
+      // A path inside the project must stay inside it (resolve refuses ../ and links that lead out).
+      if (!isAbsolute(p)) return this.project.rel(this.project.resolve(p))
       const inside = relative(this.project.root, p)
-      if (!inside.startsWith('..') && !isAbsolute(inside)) return inside.replace(/\\/g, '/')
+      if (!inside.startsWith('..') && !isAbsolute(inside)) return this.project.rel(this.project.resolve(inside))
+      // A file from elsewhere: documents and photos only, never from protected folders.
+      const problem = attachmentProblem(p)
+      if (problem) throw new Error(problem)
       const folder = /\.(png|jpe?g|webp)$/i.test(p) ? 'photos' : 'uploads'
       mkdirSync(join(this.project.root, folder), { recursive: true })
       const target = join(this.project.root, folder, basename(p))
