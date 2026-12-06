@@ -35,7 +35,14 @@ const nav = async (label) => {
   await page.locator('.sidebar').getByRole('button', { name: new RegExp(`^${label}`) }).first().click()
   await page.waitForTimeout(900)
 }
-const status = async () => (await page.locator('.job-item.active .tag').first().innerText().catch(() => '?')).trim()
+const status = async () => {
+  // Back on Command Center with no job open: open the newest one.
+  if ((await page.locator('.job-item.active').count()) === 0 && (await page.locator('.job-item').count()) > 0) {
+    await page.locator('.job-item').first().click()
+    await page.waitForTimeout(500)
+  }
+  return (await page.locator('.job-item.active .tag').first().innerText({ timeout: 5000 }).catch(() => '?')).trim()
+}
 async function waitFor(regex, ms = 300000) {
   const t0 = Date.now()
   for (;;) {
