@@ -25,9 +25,10 @@ if ($LASTEXITCODE -ne 0) {
   if ($LASTEXITCODE -ne 0) { throw 'Could not push main' }
 }
 
-$assets = @('dist\Amber-Computer-Setup-0.1.0.exe', 'docs\Amber-Computer-Setup-Guide.pdf')
-foreach ($a in $assets) { if (-not (Test-Path $a)) { throw "Missing ${a}: build it first (npm run dist, npm run make-guide)" } }
-$notes = 'Windows installer for Amber Computer 0.1.0 and the setup guide. Download Amber-Computer-Setup-0.1.0.exe, run it (if Windows SmartScreen warns: More info, Run anyway), then add a free Gemini or Groq key in Settings > AI models. See the setup guide PDF for details.'
+git archive --format=zip --prefix=Project-Alpha-sample-data/ -o dist\Project-Alpha-sample-data.zip HEAD sample-project docs/DATASET.md docs/dataset
+$assets = @('dist\Amber-Computer-Setup-0.1.0.exe', 'docs\Amber-Computer-Setup-Guide.pdf', 'docs\dataset\Project-Alpha-sample-data.xlsx', 'dist\Project-Alpha-sample-data.zip')
+foreach ($a in $assets) { if (-not (Test-Path $a)) { throw "Missing ${a}: build it first (npm run dist, npm run make-guide, npm run make-dataset)" } }
+$notes = 'Windows installer for Amber Computer 0.1.0, the setup guide, and the test dataset (Excel workbook with an answer key, and the full sample project as a zip). Download Amber-Computer-Setup-0.1.0.exe, run it (if Windows SmartScreen warns: More info, Run anyway), then add a free Gemini or Groq key in Settings > AI models. See the setup guide PDF for details.'
 & $gh release view v0.1.0 --repo $repo *> $null
 if ($LASTEXITCODE -ne 0) {
   & $gh release create v0.1.0 @assets --repo $repo --title 'Amber Computer 0.1.0' --notes $notes
