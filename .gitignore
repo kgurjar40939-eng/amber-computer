@@ -15,3 +15,6 @@ demo-output/
 
 # Office lock files
 ~$*
+
+# The recorded demo run for "Load demo data" (npm run make-demo-snapshot) is part of the app.
+!demo-snapshot/amber-jobs.db
