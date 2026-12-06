@@ -1,27 +1,27 @@
 {
-  "ran_at": "2026-12-06T08:14:21.800Z",
+  "ran_at": "2026-12-06T11:02:12.485Z",
   "results": [
     {
-      "job_id": "job-01c659ed",
+      "job_id": "job-f13ec0d0",
       "goal": "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.",
       "status": "done",
-      "actions": 65,
+      "actions": 68,
       "specialists": [
         "schedule_risk"
       ],
-      "findings": 3,
-      "needs_human": 1,
-      "conflicts": 0,
+      "findings": 4,
+      "needs_human": 2,
+      "conflicts": 1,
       "memory_used": 0,
       "memory_added": 4,
       "usage": {
         "model": "gemini-3.5-flash-lite",
         "calls": 22,
-        "input_tokens": 254743,
-        "output_tokens": 3286,
-        "seconds": 45.6
+        "input_tokens": 263839,
+        "output_tokens": 3979,
+        "seconds": 95
       },
-      "wall_seconds": 84,
+      "wall_seconds": 123,
       "restart": {
         "stopped_with_status": "running",
         "actions_before": 47,
@@ -32,32 +32,33 @@
       }
     },
     {
-      "job_id": "job-d678708b",
+      "job_id": "job-0a8e9bd5",
       "goal": "Check whether the switchgear submittal from the vendor meets our spec and tell me what is missing.",
       "status": "done",
-      "actions": 24,
+      "actions": 26,
       "specialists": [
+        "spec_check",
         "spec_check"
       ],
-      "findings": 4,
-      "needs_human": 2,
+      "findings": 10,
+      "needs_human": 1,
       "conflicts": 1,
       "memory_used": 4,
       "memory_added": 0,
       "usage": {
-        "model": "gemini-3.5-flash-lite",
-        "calls": 14,
-        "input_tokens": 88033,
-        "output_tokens": 3560,
-        "seconds": 22
+        "model": "gemini-3.5-flash-lite, openai/gpt-oss-120b",
+        "calls": 18,
+        "input_tokens": 104123,
+        "output_tokens": 8763,
+        "seconds": 47
       },
-      "wall_seconds": 57
+      "wall_seconds": 71
     },
     {
-      "job_id": "job-78f9ac4e",
+      "job_id": "job-e23223fa",
       "goal": "Here's a photo of today's delivery note (sample-project/photos/DN-7781 delivery note PO-4506.png). Check it against the PO and tell me what to do.",
       "status": "done",
-      "actions": 14,
+      "actions": 15,
       "specialists": [
         "delivery_check"
       ],
@@ -69,63 +70,63 @@
       "usage": {
         "model": "gemini-3.5-flash-lite",
         "calls": 6,
-        "input_tokens": 27539,
-        "output_tokens": 1383,
-        "seconds": 8.1
+        "input_tokens": 28527,
+        "output_tokens": 1494,
+        "seconds": 14.5
       },
-      "wall_seconds": 12
+      "wall_seconds": 15
     },
     {
-      "job_id": "job-11e4afd0",
+      "job_id": "job-d1d3f75d",
       "goal": "Which purchase orders will arrive after the schedule needs them, and what should we do about each?",
       "status": "done",
-      "actions": 12,
+      "actions": 16,
       "specialists": [
         "schedule_risk"
       ],
-      "findings": 4,
+      "findings": 5,
       "needs_human": 1,
       "conflicts": 1,
       "memory_used": 4,
       "memory_added": 0,
       "usage": {
         "model": "gemini-3.5-flash-lite",
-        "calls": 6,
-        "input_tokens": 37750,
-        "output_tokens": 1933,
-        "seconds": 12.2
+        "calls": 8,
+        "input_tokens": 56330,
+        "output_tokens": 2487,
+        "seconds": 27.5
       },
-      "wall_seconds": 46
+      "wall_seconds": 54
     }
   ],
   "memory": [
     {
       "id": 1,
       "fact": "Nimbus Chillers Ltd replied 4 day(s) after a chase (sent 2026-12-01, reply 2026-12-05: \"RE: CH-01 chiller submittal\").",
-      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-01c659ed, action #25 (send_email)",
-      "createdByJob": "job-01c659ed",
-      "createdAt": 1796544743613
+      "source": "inbox/2026-12-05_msg-401.json, message msg-401; job job-f13ec0d0, action #25 (send_email)",
+      "createdByJob": "job-f13ec0d0",
+      "createdAt": 1796554791491
     },
     {
       "id": 2,
       "fact": "Halden Power Systems replied 2 day(s) after a chase (sent 2026-12-01, reply 2026-12-03: \"RE: GEN-01 submittal and delivery\").",
-      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-01c659ed, action #26 (send_email)",
-      "createdByJob": "job-01c659ed",
-      "createdAt": 1796544743617
+      "source": "inbox/2026-12-03_msg-201.json, message msg-201; job job-f13ec0d0, action #26 (send_email)",
+      "createdByJob": "job-f13ec0d0",
+      "createdAt": 1796554791492
     },
     {
       "id": 3,
       "fact": "Orion UPS Solutions replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: UPS-01 submittal\").",
-      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-01c659ed, action #27 (send_email)",
-      "createdByJob": "job-01c659ed",
-      "createdAt": 1796544743621
+      "source": "inbox/2026-12-02_msg-102.json, message msg-102; job job-f13ec0d0, action #27 (send_email)",
+      "createdByJob": "job-f13ec0d0",
+      "createdAt": 1796554791492
     },
     {
       "id": 4,
       "fact": "Vantara Fire Systems replied 1 day(s) after a chase (sent 2026-12-01, reply 2026-12-02: \"RE: FIRE-01 clean agent suppression submittal\").",
-      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-01c659ed, action #28 (send_email)",
-      "createdByJob": "job-01c659ed",
-      "createdAt": 1796544743624
+      "source": "inbox/2026-12-02_msg-101.json, message msg-101; job job-f13ec0d0, action #28 (send_email)",
+      "createdByJob": "job-f13ec0d0",
+      "createdAt": 1796554791493
     }
   ]
 }

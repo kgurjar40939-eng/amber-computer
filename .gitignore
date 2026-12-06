@@ -11,3 +11,4 @@ sample-project/.amber-state.json
 scripts/dev/
 *.zip
 *.bak
+demo-output/

@@ -20,7 +20,8 @@
     "make-sample": "electron scripts/make-sample.mjs",
     "reset-sample": "node scripts/reset-sample.mjs",
     "mcp": "tsx src/mcp/server.ts",
-    "demo:check": "tsx scripts/demo-check.mts"
+    "demo:check": "tsx scripts/demo-check.mts",
+    "make-guide": "electron scripts/make-guide.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -14,7 +14,18 @@ It's built for a **project engineer or project manager**: the person who chases 
 
 - **Hackathon:** Kaya AI, Track 01, Amber General Intelligence ("Amber Computer"), challenges 1.1, 1.2 and 1.3, **Students** division
 - **Team:** Kartik Gurjar (Prestige Institute of Management and Research, Gwalior) and Shlok Malik (assistant developer)
-- **Demo video plan:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · **Devpost text:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
+- **Download:** the Windows installer and the setup guide are on the [Releases page](../../releases) (`Amber-Computer-Setup-0.1.0.exe`, `Amber-Computer-Setup-Guide.pdf`)
+- **Demo video plan:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · **Devpost text:** [docs/SUBMISSION.md](docs/SUBMISSION.md) · **Audit:** [docs/AUDIT.md](docs/AUDIT.md)
+
+## The app
+
+| Screen | What you do there |
+|---|---|
+| **Command Center** (home) | Type or dictate a job, drag files onto it, pick **Plan first** (Amber plans with read-only tools and waits for **Approve plan and run**) or **Start**. Options: priority, deadline, report style, "also ask me before changing records". Follow the plan, the live action log, questions, conflicts, memory and the final report (readable or JSON, with Copy). **Next day** moves the project's simulated calendar |
+| **Overview** | Active jobs, approvals waiting, overdue submittals and late deliveries. Each number is computed from the records and shows its source and the items behind it. A getting-started checklist ticks itself from real state |
+| **Approvals** | Every email or order Amber has prepared, across jobs, exactly as it would be sent: **Approve**, **Reject**, or **Request changes** (the agent gets your note and may propose a corrected version once) |
+| **Audit and Activity** | Every governance event, searchable, with a tamper check over the whole record |
+| **Chat, Files, Settings, About** | Ask about your own documents and photos; read files; AI keys and models, voice dictation, light or dark theme |
 
 ---
 
@@ -163,7 +174,10 @@ notepad .env
 | `npm run demo:check` | Resets the sample and runs the four demo jobs with the real model, printing log, report, model, calls, tokens and seconds |
 | `npm run reset-sample` | Puts `sample-project/` back to day 1 and deletes `./amber-jobs.db` |
 | `npm run make-sample` | Rebuilds the whole sample project, including the Word spec, the PDFs and the photo |
-| `npm test` / `npm run typecheck` | 148 unit tests (fake model, no network) and the TypeScript check |
+| `npm run dist` | Builds the Windows installer in `dist/` |
+| `npm run make-guide` | Writes the setup guide PDF in `docs/` |
+| `node scripts/record-demo.mjs <folder>` | Records a captioned demo video and 3:2 screenshots of the app with the real model |
+| `npm test` / `npm run typecheck` | 151 unit tests (fake model, no network) and the TypeScript check |
 
 **MCP client config.** Replace the folder with yours. It uses `node` and the project's own `tsx`, so it works without `npx`:
 
@@ -182,10 +196,11 @@ notepad .env
 ```
 
 **MCP tools.** Every result is JSON.
-- `start_job(goal, attachments?, wait_seconds?)`
+- `start_job(goal, attachments?, mode?, priority?, deadline?, output?, approve_record_changes?, wait_seconds?)`: mode "plan" makes a plan and waits for `approve_plan`
 - `get_job(job_id, wait_seconds?)`: status, plan, pending approvals, action log and report
 - `list_jobs()`
 - `approve_action(approval_id, approve, wait_seconds?)`
+- `approve_plan(job_id, note?)`: lets a plan-only job carry out its plan
 - `answer_question(job_id, answer)`: for a job waiting on a human
 - `advance_day(wait_seconds?)`
 - `list_specialists()`
@@ -205,23 +220,23 @@ npx @modelcontextprotocol/inspector --cli node node_modules/tsx/dist/cli.mjs src
 
 | Role | Model | Why |
 |---|---|---|
-| Main model (`AMBER_MODEL`) | `gemini-3.5-flash-lite` (Google AI Studio, free tier) | Listed by a free key, reads images, calls tools; about 1 s per step in our tests (`gemini-3.5-flash` took 6–50 s) |
+| Main model (`AMBER_MODEL`) | `gemini-3.5-flash-lite` (Google AI Studio, free tier) | Listed by a free key, reads images, calls tools; about 1–5 s per step in our runs (`gemini-3.5-flash` took 6–50 s) |
 | Fallback (`AMBER_FALLBACK_MODEL`) | `openai/gpt-oss-120b` (Groq, free tier) | Tool calling. Used on Gemini outages; requests are trimmed to Groq's free 8,000 tokens a minute. It can't read photos, so photo steps stay on Gemini |
 
 Measured in the final `npm run demo:check` run (December 2026, free keys):
 
 | Job | Calls | Input tokens | Output tokens | Model time | Wall time | Paid-key cost |
 |---|---|---|---|---|---|---|
-| 1. Chase late submittals (days 1–5, restart mid-job) | 22 | 254,743 | 3,286 | 45.6 s | 84 s | $0.085 |
-| 2. Switchgear submittal vs spec | 14 | 88,033 | 3,560 | 22 s | 57 s | $0.035 |
-| 3. Delivery-note photo vs PO | 6 | 27,539 | 1,383 | 8.1 s | 12 s | $0.012 |
-| 4. POs late for the schedule (never-built-for job) | 6 | 37,750 | 1,933 | 12.2 s | 46 s | $0.016 |
-| **All four** | **48** | **408,065** | **10,162** | **87.9 s** | **199 s** | **$0.15** |
+| 1. Chase late submittals (days 1–5, restart mid-job) | 22 | 263,839 | 3,979 | 95 s | 123 s | $0.089 |
+| 2. Switchgear submittal vs spec | 18 | 104,123 | 8,763 | 47 s | 71 s | $0.053 |
+| 3. Delivery-note photo vs PO | 6 | 28,527 | 1,494 | 14.5 s | 15 s | $0.012 |
+| 4. POs late for the schedule (never-built-for job) | 8 | 56,330 | 2,487 | 27.5 s | 54 s | $0.023 |
+| **All four** | **54** | **452,819** | **16,723** | **184.0 s** | **263 s** | **$0.18** |
 
 "Calls" counts every model call, including those inside `read_photo` and `spec_check`. "Model time" is time spent waiting for answers; "wall time" also includes running the tools and pacing under the free limit.
 
 - **Cost on the free tier: Rs 0.** Gemini's free tier allows 15 requests a minute per model, so Amber paces its calls. A waiting step is pacing, not work.
-- **On a paid Gemini key:** Google lists `gemini-3.5-flash-lite` at **$0.30 per million input tokens and $2.50 per million output tokens**. At those prices the four demo jobs together would cost about **$0.15**, and job 1 (five simulated days) about $0.09.
+- **On a paid Gemini key:** Google lists `gemini-3.5-flash-lite` at **$0.30 per million input tokens and $2.50 per million output tokens**. At those prices the four demo jobs together would cost about **$0.18**, and job 1 (five simulated days) about $0.09.
 - Most input tokens are the tool definitions and the job's saved conversation, which are re-sent at every step.
 - The Groq fallback wasn't needed in the measured run; for its paid price see groq.com.
 
