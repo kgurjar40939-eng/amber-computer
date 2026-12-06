@@ -33,7 +33,7 @@ It's built for a **project engineer or project manager**: the person who chases 
 
 ### Screenshots
 
-Taken from a real run with the real model (`node scripts/record-demo.mjs`); all twelve are in [docs/screenshots](docs/screenshots).
+Taken from a real run with the real model (`node scripts/record-demo.mjs`); all thirteen are in [docs/screenshots](docs/screenshots).
 
 | | |
 |---|---|
@@ -41,6 +41,7 @@ Taken from a real run with the real model (`node scripts/record-demo.mjs`); all 
 | ![Approvals screen](docs/screenshots/05-approvals-screen.png) Approvals | ![Job 1 final report after five simulated days](docs/screenshots/06-report-job1.png) Job 1 report, day 5 |
 | ![Job 2: a vendor email contradicts its submittal](docs/screenshots/08-conflict-job2.png) Job 2: conflict for a human | ![Job 3: delivery note photo vs PO](docs/screenshots/09-photo-job3.png) Job 3: photo vs PO |
 | ![Job 4: POs late for the schedule](docs/screenshots/10-report-job4.png) Job 4: never built for it | ![Audit and Activity](docs/screenshots/11-audit.png) Audit and Activity |
+| ![Live monitor: simulated site deliveries checked as they arrive](docs/screenshots/13-live-monitor.png) Live monitor: Start and Stop | |
 
 ---
 
